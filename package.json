@@ -1,0 +1,36 @@
+{
+  "$schema": "https://www.schemastore.org/package.json",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "format": "prettier --write resources/js resources/css vite.config.ts playwright.config.ts tests/e2e"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.56",
+    "@tailwindcss/vite": "^4.0.0",
+    "@types/react": "^19.0",
+    "@types/react-dom": "^19.0",
+    "@vitejs/plugin-react": "^5.0",
+    "concurrently": "^10.0.3",
+    "laravel-vite-plugin": "^3.1",
+    "prettier": "^3.10.2",
+    "tailwindcss": "^4.0.0",
+    "typescript": "^5.9",
+    "vite": "^8.0.0",
+    "vitest": "^5.1.2"
+  },
+  "optionalDependencies": {
+    "@laravel/multiplex": "^0.4.1"
+  },
+  "dependencies": {
+    "@inertiajs/react": "^3.11.0",
+    "lucide-react": "^0.468.0",
+    "react": "^19.0",
+    "react-dom": "^19.0",
+    "recharts": "^3.0"
+  }
+}
