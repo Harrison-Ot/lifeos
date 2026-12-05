@@ -173,6 +173,7 @@ export default function Fitness({
                             strokeWidth={3}
                             fill="url(#steps-fill)"
                             connectNulls={false}
+                            dot={{ r: 3, fill: "#229ebd", strokeWidth: 0 }}
                         />
                         <Brush
                             dataKey="date"

@@ -174,11 +174,14 @@ test("watch totals can be entered and corrected without pairing a device", async
     await expect(
         page.getByText("9,300", { exact: true }).first(),
     ).toBeVisible();
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect(page.locator(".recharts-area-dot").last()).toBeVisible();
     await page.screenshot({
         path: ".local/walking-desktop.png",
         fullPage: true,
     });
     await page.setViewportSize({ width: 390, height: 844 });
+    await page.evaluate(() => window.scrollTo(0, 0));
     await page.screenshot({
         path: ".local/walking-mobile.png",
         fullPage: true,

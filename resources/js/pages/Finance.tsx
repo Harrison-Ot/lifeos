@@ -161,6 +161,7 @@ export default function Finance(p: Props) {
                         <Legend iconType="plainline" />
                         <Area
                             type="monotone"
+                            dot={{ r: 3 }}
                             dataKey="income"
                             name="Income (KES)"
                             stroke="#229ebd"

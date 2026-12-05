@@ -13,6 +13,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
+use Inertia\Testing\AssertableInertia;
 use Tests\TestCase;
 
 class LifeOsTest extends TestCase
@@ -305,5 +306,19 @@ class LifeOsTest extends TestCase
         $this->assertNotNull(DB::table('debts')->first()->voided_at);
         $this->assertDatabaseCount('financial_transactions', 4);
         $this->assertSame(0, $s->summary($this->owner->id, '2020-01-01', '2035-01-01')['accounts']->sum('balance_minor'));
+    }
+
+    public function test_finance_chart_uses_the_full_owned_period_not_the_transaction_page(): void
+    {
+        $service = app(FinanceService::class);
+        for ($i = 0; $i < 33; $i++) {
+            $service->post($this->owner->id, $this->tx(['amount_minor' => 100, 'date' => '2026-12-01']));
+        }
+        $service->post($this->owner->id, $this->tx(['kind' => 'expense', 'amount_minor' => 200, 'date' => '2026-12-01']));
+        $other = User::factory()->create();
+        app(OwnerSetup::class)->seed($other);
+        $account = DB::table('financial_accounts')->where('user_id', $other->id)->first();
+        $service->post($other->id, ['financial_account_id' => $account->id, 'kind' => 'income', 'amount_minor' => 99999, 'date' => '2026-12-01', 'request_key' => (string) Str::uuid()]);
+        $this->actingAs($this->owner)->get('/finance?from=2026-12-01&to=2026-12-31')->assertOk()->assertInertia(fn (AssertableInertia $page) => $page->has('chart', 1)->where('chart.0.income', 3300)->where('chart.0.expenses', 200)->has('transactions.data', 30));
     }
 }

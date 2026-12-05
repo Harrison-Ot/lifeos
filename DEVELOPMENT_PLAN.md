@@ -20,8 +20,8 @@ Standard Laravel + Inertia + React + TypeScript web application with PostgreSQL.
 - [x] Add walking chart periods, goal line, zoom brush and recorded-day metrics.
 - [x] Add full-period financial trend chart and enlarge report visualizations.
 - [x] Apply restrained navy navigation, palette accents, editorial typography and simpler copy.
-- [ ] Finish backend, PostgreSQL, frontend and browser regressions for the revised scope; update TEST_REPORT.md with executed results.
-- [ ] Inspect desktop/mobile chart screenshots and resolve visual or runtime issues.
+- [x] Backend/PostgreSQL: 35 passing tests, 462 assertions on each database. Frontend checks/build and all three browser workflows pass. TEST_REPORT.md updated.
+- [x] Inspect desktop/mobile chart screenshots; revised spacing, navigation and isolated-day chart markers.
 
 ## Operational tasks
 - [ ] Deploy on the user's actual Contabo host and configure its real domain/TLS.
@@ -31,4 +31,4 @@ Standard Laravel + Inertia + React + TypeScript web application with PostgreSQL.
 Existing source activity totals are copied into daily_steps. Historical migrations and inactive legacy tables remain to preserve safe upgrades; no personal activity history is intentionally deleted. Missing days are not fabricated. Watch values are entered by the user; no device synchronization or CSV import is implemented. No aggregate personal-worth score is shown.
 
 ## Next executable task
-Run the revised test suites and inspect browser screenshots before reporting this revision finished.
+Open the local web app, enter actual watch totals, and follow the standard hosting guide when a Contabo deployment is requested.
