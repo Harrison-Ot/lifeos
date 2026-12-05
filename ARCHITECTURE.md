@@ -1,0 +1,30 @@
+﻿# LifeOS architecture
+
+## Runtime and module boundaries
+Laravel 13 is the central authority, with Inertia 3 React pages, TypeScript, Tailwind, Recharts and Vite. It is a modular monolith, not a collection of services. `config/lifeos.php` and `config/lifeos-extra.php` declare editable resource fields, validation and navigation. `ResourceController` provides owner-scoped CRUD through `DomainRecord`; specialized finance, scheduling, activity, reports, authentication and setup controllers/services handle their invariants.
+
+`DomainRecord` sets its table/casts from the resource allowlist and preserves them when replicating. Its input must always come from validated field rules; never pass an arbitrary request array to `fill()`. Foreign references are checked against the authenticated owner. Policies authorize record changes, and query scopes hide other users' records. Public routes expose only login, tightly restricted initial setup, health and static assets.
+
+## Data relationships
+- User -> academic years -> semesters -> units. Units own lectures, examinations, topics, revision sessions, resources and targets. Semester copying replicates units/topics and optionally shifted lecture schedules; exams/history stay with the original semester. Units with linked records cannot be hard-deleted and can be archived/restored instead.
+- User -> tasks, calendar events, routines and reminders. Routine completions are unique per routine/day. Recurrence is explicit; calendar rows expand into occurrences for display/conflict checking, and task completion creates its next occurrence once.
+- Projects own milestones/tasks/coding sessions. Learning goals own practical topics/exercises. Spiritual and habit goals, reading plans/records, prayer entries, wellness entries, coping records and journals remain independently owned.
+- Financial accounts own immutable signed ledger postings. Categories apply to income/expenses. Transfer postings share an idempotent batch key; debt principal and repayments are separate kinds. Debt repayment history references ledger rows. Scheduled installments are plans, not postings. Savings contributions are allocations, not expenses.
+- Connected devices bind a user, stable device key and Sanctum token. Activity source/day snapshots are unique per device/source/day. Sync logs contain counts/timestamps only. The dashboard/history derive daily MAX totals across sources/devices rather than summing overlap.
+
+## Scheduling and concurrency
+Dates used as instants are stored in UTC; PostgreSQL connections explicitly set UTC. User preferences default to Africa/Nairobi. Calendar recurrence follows the user's timezone. Suggestions respect calendars, lectures, examinations, revision sessions, routines, configured study hours and Sunday rest. Accept/edit operations pass normal validation and conflict checks. Owner row locks serialize scheduling and financial changes. Reminder defaults are 24 hours before exams and 30 minutes before other timed events; date-only deadlines use morning reminders. Users can edit reminders and quiet hours.
+
+## Finance invariants
+Amounts are signed 64-bit integer minor units; no floating-point storage/calculations are used for money. Account balances equal opening balance plus ledger sum. Income/expense reports exclude internal transfers, borrowing, lending and repayments. Transfers and reversals are database transactions. Unique keys prevent duplicate financial submissions and repeated reversals. Reversing principal requires reversing its repayments first; originals remain in audit history. Opening balances become locked after posting activity. PostgreSQL CHECK constraints back up application validation for amounts, intervals and source counts.
+
+## Security and privacy
+Session authentication uses hashing, regeneration, CSRF and throttling. Local web setup is available only from loopback when no owner exists; production bootstrap is CLI-only. Production forces secure/encrypted sessions and HTTPS, with explicitly configured trusted proxies. Sanctum tokens are scoped, expire and can be revoked. All exports, financial records and private pages require authentication.
+
+Sensitive prose uses encrypted Eloquent casts. Private bodies never enter dashboard props, generic notifications or application logs. Validation excludes sensitive values from flashed input. Responses use no-store and frame/content/referrer protections. Inertia browser history is encrypted and cleared at login/logout. Display preferences in localStorage contain presentation preferences only. Sensitive exports require explicit selection and download as plaintext, so the user must protect the file. Account deletion clears domain data, tokens, notifications, sessions and password-reset records; backup retention remains an operational responsibility.
+
+## Android
+Kotlin, SDK 36 compilation/target 35, minimum API 28; Health Connect 1.1.0, WorkManager, Retrofit and Android Keystore AES-GCM. Health Connect uses aggregation to deduplicate supported records and checks read/background permissions. An optional foreground step-counter service uses an observed baseline and reboot counter. A persistent queue replaces cumulative source/day snapshots and only acknowledges exactly uploaded versions. WorkManager retries network/server failures and clears expired/revoked credentials. No location collection or network/token logging is enabled. App backup/device transfer of local records is disabled. Phone permissions, scheduling restrictions, clocks, reboot and process death require device testing.
+
+## Deployment and recovery
+Database queues/sessions and a minute scheduler are expected. Docker/PHP-FPM/Nginx/Compose definitions are supplied, with a loopback HTTP listener behind a real TLS proxy. No production deployment or container build was executed here. Back up PostgreSQL with encrypted archives and retain APP_KEY separately. An isolated schema backup/restore has been exercised; restore actual encrypted user data and its key in staging before production reliance. See README.md and TEST_REPORT.md.
