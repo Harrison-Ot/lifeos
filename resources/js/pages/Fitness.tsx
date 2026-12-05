@@ -12,15 +12,23 @@ import {
     Brush,
 } from "recharts";
 import Layout from "../components/Layout";
+import LifestylePanel, {
+    LifestyleDay,
+    HealthProfile,
+} from "../components/LifestylePanel";
 type Day = { date: string; steps: number };
 export default function Fitness({
     today,
     goal,
     history,
+    lifestyle,
+    healthProfile,
 }: {
     today: string;
     goal: number;
     history: Day[];
+    lifestyle: LifestyleDay[];
+    healthProfile: HealthProfile | null;
 }) {
     const [range, setRange] = useState(30);
     const f = useForm({
@@ -43,8 +51,8 @@ export default function Fitness({
     const met = logged.filter((d) => Number(d.steps) >= goal).length;
     return (
         <Layout
-            title="Walking"
-            subtitle="Daily totals from your itel watch."
+            title="Activity"
+            subtitle="Strength, food, water and daily movement."
             actions={
                 <Link href="/settings" className="btn">
                     Edit daily goal
@@ -53,11 +61,24 @@ export default function Fitness({
         >
             <div className="editorial-heading">
                 <span className="section-index">
-                    MOVEMENT / YOUR WATCH, YOUR RECORD
+                    ACTIVITY / YOUR DAILY RECORD
                 </span>
                 <h2>
-                    Every day, on foot<span>.</span>
+                    Strength, food & movement<span>.</span>
                 </h2>
+            </div>
+            <LifestylePanel
+                today={today}
+                history={lifestyle}
+                profile={healthProfile}
+            />
+            <div className="chart-heading" id="walking">
+                <div>
+                    <span className="section-index">
+                        WALKING / YOUR ITEL WATCH
+                    </span>
+                    <h2>Daily walking totals</h2>
+                </div>
             </div>
             <div className="metric-strip">
                 <div>
