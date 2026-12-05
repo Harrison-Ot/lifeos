@@ -45,7 +45,7 @@ class SettingsController extends Controller
         $user = $r->user();
         Auth::logout();
         DB::transaction(function () use ($user) {
-            DB::table('personal_access_tokens')->where('tokenable_type',get_class($user))->where('tokenable_id',$user->id)->delete();
+            DB::table('personal_access_tokens')->where('tokenable_type', get_class($user))->where('tokenable_id', $user->id)->delete();
             $user->notifications()->delete();
             DB::table('password_reset_tokens')->where('email', $user->email)->delete();
             DB::table('sessions')->where('user_id', $user->id)->delete();

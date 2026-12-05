@@ -306,5 +306,4 @@ class LifeOsTest extends TestCase
         $this->assertDatabaseCount('financial_transactions', 4);
         $this->assertSame(0, $s->summary($this->owner->id, '2020-01-01', '2035-01-01')['accounts']->sum('balance_minor'));
     }
-
 }

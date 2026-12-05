@@ -89,7 +89,14 @@ export default function Layout({
                 </div>
                 <small className="eyebrow nav-caption">WORKSPACE</small>
                 <nav>
-                    <Link className={url.startsWith("/reports")?"nav-item active":"nav-item"} href="/reports">
+                    <Link
+                        className={
+                            url.startsWith("/reports")
+                                ? "nav-item active"
+                                : "nav-item"
+                        }
+                        href="/reports"
+                    >
                         <ArrowUpRight size={19} />
                         Reports
                     </Link>

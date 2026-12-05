@@ -14,10 +14,8 @@ type Preferences = {
 };
 export default function Settings({
     preferences,
-    token,
 }: {
     preferences: Preferences;
-    token?: string;
 }) {
     const { csrfToken } = usePage<{ csrfToken: string }>().props;
     const f = useForm(preferences);
@@ -112,7 +110,8 @@ export default function Settings({
             <section className="card danger-zone">
                 <h2>Data deletion</h2>
                 <p>
-                    Enter your current password above before deleting your account. Account deletion is permanent.
+                    Enter your current password above before deleting your
+                    account. Account deletion is permanent.
                 </p>
                 <label>
                     Type DELETE MY ACCOUNT

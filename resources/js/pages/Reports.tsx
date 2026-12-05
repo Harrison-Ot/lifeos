@@ -128,7 +128,8 @@ export default function Reports(p: Props) {
                             <Tooltip />
                             <Line
                                 dataKey="sleep_minutes"
-                                stroke="#229ebd" strokeWidth={3}
+                                stroke="#229ebd"
+                                strokeWidth={3}
                                 connectNulls={false}
                             />
                             <Line

@@ -1,88 +1,40 @@
-# LifeOS: Contabo hosting and mobile access
+# LifeOS on Contabo — standard Laravel deployment
 
-Prepared 5 December 2026. This runbook is tailored to the deployment files in this repository. It has not been executed on a Contabo server. The other project's hosting guide is not present here, so no previous server configuration is assumed.
+This project runs as Laravel + Inertia + React + TypeScript, served by Nginx and PHP-FPM with PostgreSQL. There is no container runtime, Android companion, device pairing or step-sync API. Read your itel watch and enter each day's total on **Walking**. Access all modules in your phone's browser at the same HTTPS address.
 
-## 1. Deployment layout
+Prepared 5 December 2026. These server instructions have not been executed on Contabo. Replace the example domain, IP, repository and email values before use. Preserve the other application's services and virtual hosts if sharing its VPS.
 
-```text
-Computer / phone browser -> HTTPS domain -> host Nginx -> localhost:8080
-                                                       -> container Nginx -> Laravel
-Android companion       -> same HTTPS domain /api/...   -> PostgreSQL
-                                                       -> queue + scheduler
-```
+## 1. Server prerequisites
 
-The full system runs as a responsive website. The native Android companion currently provides step tracking and synchronization; academics, finance, journals and the other modules are accessed through the website on your phone.
+Use a supported Linux host with PHP compatible with composer.lock, PostgreSQL, Nginx, Composer, Node for asset builds, Supervisor and cron. Local development is verified on PHP 8.4. A fresh Ubuntu 26.04 host provides PHP 8.5 through its [standard packages](https://packages.ubuntu.com/resolute/php/php-fpm). On an existing Ubuntu/PHP 8.4 server, retain its supported PHP installation and use its actual binary/socket throughout this guide. Do not reinstall the OS or replace another site's PHP configuration.
 
-Replace `lifeos.example.com`, `SERVER_IP`, `YOUR_REPOSITORY_URL` and example emails with your details. A domain/subdomain pointing to the VPS is needed for this HTTPS setup. Android uses that same domain; it needs no separate server.
-
-## 2. VPS, DNS and access
-
-Use Ubuntu 24.04 LTS x86-64 or a compatible existing Ubuntu host. A practical starting estimate for personal use is 2 vCPU and 4 GB RAM; 8 GB provides more room for image builds. This is an engineering estimate, not measured production sizing or a recommendation for a specific paid Contabo plan.
-
-If using the VPS that hosts the other application, preserve its services, databases, volumes, firewall rules and Nginx virtual hosts. Do not reinstall the server. Check free RAM, disk, ports and Docker subnets before adding LifeOS.
-
-At the domain's authoritative DNS provider, add:
-
-| Type | Name | Value |
-|---|---|---|
-| A | lifeos | Your Contabo public IPv4 |
-
-Only add an AAAA record if IPv6 is configured and reachable. An incorrect AAAA record can break access or certificate validation. DNS is managed where your domain's nameservers point; buying a VPS does not automatically move DNS.
-
-Connect from Windows PowerShell using your existing SSH account/key:
+Connect using your existing SSH account/key:
 
 ```powershell
 ssh deploy@SERVER_IP
 ```
 
-For a fresh server, use the initial administrator account to create a regular administrator:
-
-```bash
-adduser deploy
-usermod -aG sudo deploy
-```
-
-Provision your public SSH key in `/home/deploy/.ssh/authorized_keys`, owned by deploy, with directory mode 700 and file mode 600. Test a second SSH session before tightening root/password access. Confirm an unexpected SSH fingerprint through a trusted channel. See [Contabo's initial SSH guide](https://help.contabo.com/en/support/solutions/articles/103000271271-how-do-i-connect-to-my-contabo-server-for-the-first-time-).
-
-The remaining server commands assume the `deploy` account with sudo access.
-
-## 3. Firewall and system packages
-
-Allow TCP 80/443 publicly and your actual SSH port from your management IP where practical. Apply corresponding rules to the Contabo network firewall if enabled. Its [network firewall](https://docs.contabo.com/docs/network-services/firewall/) is separate from the server's OS firewall.
-
-For a fresh server using default SSH:
+On a fresh Ubuntu 26.04 server:
 
 ```bash
 sudo apt update
-sudo apt upgrade
-sudo apt install -y ca-certificates curl git nginx ufw certbot python3-certbot-nginx
-sudo ufw allow OpenSSH
-sudo ufw allow 'Nginx Full'
-sudo ufw enable
-sudo ufw status
+sudo apt install -y nginx postgresql postgresql-contrib supervisor cron git unzip curl composer certbot python3-certbot-nginx
+sudo apt install -y php8.5-fpm php8.5-cli php8.5-pgsql php8.5-mbstring php8.5-xml php8.5-curl php8.5-zip php8.5-bcmath php8.5-intl
+sudo systemctl enable --now nginx php8.5-fpm postgresql supervisor cron
+php -v
+composer --version
+ls /run/php/
 ```
 
-On a shared server, inspect existing rules instead of changing them blindly. Permit a custom SSH port before enabling a firewall. Do not expose PostgreSQL 5432, PHP-FPM 9000 or container HTTP 8080 publicly.
+Install Node 24 using the [official Node installation instructions](https://nodejs.org/en/download), then verify `node --version` and `npm --version`. Node builds the React assets; no Node application process or Vite development server is required in production.
 
-Install Docker Engine and Compose using [Docker's official Ubuntu instructions](https://docs.docker.com/engine/install/ubuntu/). For a fresh installation:
+Permit your actual SSH port, HTTP 80 and HTTPS 443 in the existing OS and Contabo firewalls. Keep PostgreSQL bound locally. Contabo documents its separate [network firewall](https://docs.contabo.com/docs/network-services/firewall/). Test a second SSH session before changing access rules. Do not reset a shared server's firewall.
 
-```bash
-sudo install -m 0755 -d /etc/apt/keyrings
-sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
-sudo chmod a+r /etc/apt/keyrings/docker.asc
-. /etc/os-release
-printf '%s\n' "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu ${UBUNTU_CODENAME:-$VERSION_CODENAME} stable" | sudo tee /etc/apt/sources.list.d/docker.list >/dev/null
-sudo apt update
-sudo apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
-sudo systemctl enable --now docker nginx
-sudo docker compose version
-```
+## 2. Domain and source
 
-Preserve an existing Docker installation hosting other projects. This guide uses `sudo docker`; joining the Docker group is unnecessary and effectively grants root-level capabilities.
+Create an A record for `lifeos.example.com` pointing to the Contabo public IPv4, at your authoritative DNS provider. Only add AAAA if IPv6 is configured and reachable.
 
-## 4. Upload the project
-
-Prefer a private Git repository containing the source and lockfiles. Commit/push your local source first; it has not automatically been uploaded by preparing this guide.
+Upload this project through a private Git repository or SFTP. A repository URL below assumes you have first committed and pushed your local source; this guide has not uploaded it for you.
 
 ```bash
 sudo mkdir -p /srv/lifeos
@@ -91,239 +43,176 @@ git clone YOUR_REPOSITORY_URL /srv/lifeos
 cd /srv/lifeos
 ```
 
-Use a deploy key or credential helper, not a token embedded in the URL. Alternatively transfer the source with SFTP. Include Dockerfile, compose.yaml, deploy/, app/, bootstrap/, config/, database/, public/, resources/, routes/, storage/, artisan, Composer/npm manifests, vite.config.ts and tsconfig.json. Preserve storage subdirectories. For manual transfers, omit generated `bootstrap/cache/*.php` and cached files under `storage/framework/`; retain their directories and `.gitignore` files.
+For SFTP, include the source, lockfiles and normal Laravel directories. Do not upload your Windows `.env`, `.local/`, vendor/, node_modules/, test databases, or generated bootstrap/cache/*.php files. Retain storage and bootstrap/cache directories. Vite assets can be built on the server or in CI and transferred as public/build/.
 
-Do not upload the Windows `.env`, `.local/`, node_modules/, vendor/, SQLite files or test credentials. Docker installs dependencies and builds web assets. Include `public/pallete.webp`. The Android source does not need to run on the VPS.
+## 3. Dedicated PostgreSQL database
 
-## 5. Production configuration
+For a new database/role only:
 
-Create fresh server-only configuration:
+```bash
+sudo -u postgres createuser --pwprompt lifeos
+sudo -u postgres createdb --owner=lifeos lifeos
+```
+
+Choose a strong database password. Do not reuse another application's role/database. If these names already exist, inspect ownership before proceeding; never overwrite an existing database merely to repeat setup.
+
+## 4. Production environment and dependencies
 
 ```bash
 cd /srv/lifeos
 umask 077
 cp .env.example .env
-chmod 600 .env
-openssl rand -hex 32
-openssl rand -base64 32
 nano .env
 ```
 
-Use the first random value for DB_PASSWORD. Prefix the second with `base64:` for APP_KEY. Store APP_KEY separately in a password/secret manager. Do not regenerate it on later deployments: encrypted journals depend on it.
-
-Set:
+Set these values:
 
 ```dotenv
 APP_NAME=LifeOS
 APP_ENV=production
-APP_KEY=base64:REPLACE_WITH_GENERATED_BASE64_VALUE
 APP_DEBUG=false
 APP_URL=https://lifeos.example.com
-LOG_CHANNEL=stderr
-LOG_LEVEL=warning
+APP_KEY=
 DB_CONNECTION=pgsql
-DB_HOST=db
+DB_HOST=127.0.0.1
 DB_PORT=5432
 DB_DATABASE=lifeos
 DB_USERNAME=lifeos
-DB_PASSWORD=REPLACE_WITH_GENERATED_HEX_VALUE
+DB_PASSWORD="YOUR_DATABASE_PASSWORD"
 SESSION_DRIVER=database
 SESSION_SECURE_COOKIE=true
 SESSION_ENCRYPT=true
 SESSION_DOMAIN=null
 QUEUE_CONNECTION=database
 CACHE_STORE=database
-TRUSTED_PROXIES=172.30.80.0/24
+LOG_CHANNEL=stack
+LOG_LEVEL=warning
 ```
 
-The Compose file overrides some settings with these same production values. Environment variables are read when containers are created, so recreate affected containers after configuration changes.
-
-Use a dedicated, known Docker subnet for trusted proxies. Inspect `ip route`, `sudo docker network ls` and `sudo docker network inspect NETWORK_NAME`. If 172.30.80.0/24 is already used, choose another free private subnet and change TRUSTED_PROXIES accordingly.
-
-Create `/srv/lifeos/compose.override.yaml`:
-
-```yaml
-networks:
-  default:
-    ipam:
-      config:
-        - subnet: 172.30.80.0/24
-```
-
-Do not trust `*`. The host proxy below overwrites forwarded headers and the container port stays on loopback.
-
-Check `sudo ss -lntp` for port 8080 conflicts. If occupied by another application, change LifeOS's host port in the server copy of compose.yaml and the Nginx proxy_pass below to the same unused port, retaining the `127.0.0.1:` binding. Do not stop the other application to free its port.
-
-## 6. Build and initialize
+Use a new APP_KEY only on the first installation. Save it separately in a secret/password manager; changing it later can make encrypted journals unreadable. For this direct Nginx/PHP-FPM installation, no trusted HTTP proxy subnet is needed. If a CDN/proxy is added later, configure only its actual trusted addresses and maintain HTTPS to the origin.
 
 ```bash
-cd /srv/lifeos
-sudo docker compose config --quiet
-sudo docker compose build
-sudo docker compose up -d db
-sudo docker compose run --rm app php artisan migrate --force
-sudo docker compose run --rm app php artisan lifeos:owner you@example.com --name=Harrison
-sudo docker compose up -d
-sudo docker compose ps
+composer install --no-dev --prefer-dist --optimize-autoloader --no-interaction
+composer check-platform-reqs --no-dev
+php artisan key:generate
+npm ci
+npm run build
+sudo chgrp -R www-data /srv/lifeos
+chmod 640 .env
+sudo chmod -R ug+rwX storage bootstrap/cache
+sudo find storage bootstrap/cache -type d -exec chmod g+s {} \;
+sudo -u www-data php artisan migrate --force
+sudo -u www-data php artisan lifeos:owner you@example.com --name=Harrison
+sudo -u www-data php artisan config:cache
+sudo -u www-data php artisan route:cache
+sudo -u www-data php artisan view:cache
 ```
 
-The owner command prompts privately for your password and creates the editable initial records. Production intentionally has no public account-claiming setup form. If an owner already exists, use that account rather than deleting data to rerun setup.
+Do not run key:generate on updates. Keep source code non-writable by the web process; only storage and bootstrap/cache need runtime write access. Avoid permissions such as chmod 777. The owner command prompts privately for a password and creates editable defaults. Public registration is intentionally disabled in production.
 
-The queue and scheduler are separate services with restart policies. An additional host cron entry for Laravel scheduling is unnecessary when the scheduler container runs. Current reminders are in-app notifications, not external push/email/SMS.
+## 5. Nginx and HTTPS
 
-## 7. Nginx and HTTPS
-
-Create a new `/etc/nginx/sites-available/lifeos`, leaving existing virtual hosts unchanged:
-
-```nginx
-server {
-    listen 80;
-    server_name lifeos.example.com;
-    client_max_body_size 2m;
-
-    location / {
-        proxy_pass http://127.0.0.1:8080;
-        proxy_http_version 1.1;
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $remote_addr;
-        proxy_set_header X-Forwarded-Proto $scheme;
-        proxy_set_header X-Forwarded-Host $host;
-        proxy_set_header X-Forwarded-Port $server_port;
-    }
-}
-```
-
-Enable and validate the new site:
+The prepared configuration is `deploy/lifeos.nginx.conf`. Replace its example domain and confirm the PHP-FPM socket. Ubuntu 26.04 uses `/run/php/php8.5-fpm.sock` in this example; an existing PHP 8.4 installation normally uses a versioned 8.4 socket instead.
 
 ```bash
+sudo cp deploy/lifeos.nginx.conf /etc/nginx/sites-available/lifeos
+sudo nano /etc/nginx/sites-available/lifeos
 sudo ln -s /etc/nginx/sites-available/lifeos /etc/nginx/sites-enabled/lifeos
 sudo nginx -t
 sudo systemctl reload nginx
-```
-
-If that symlink exists, inspect it instead of replacing another site's file. Once DNS and TCP 80/443 work:
-
-```bash
 sudo certbot --nginx -d lifeos.example.com --redirect
 sudo certbot renew --dry-run
-systemctl list-timers | grep certbot
 ```
 
-Follow the email/terms prompts. See [Certbot's official Nginx instructions](https://certbot.eff.org/instructions) for installation/renewal details. Reuse an existing Certbot installation rather than introducing a competing renewal setup.
+Inspect an existing symlink rather than overwriting another site. The document root must be `/srv/lifeos/public`, never the repository root. The configuration serves Vite assets and forwards only Laravel's front controller to PHP-FPM. Nginx passes the HTTPS state directly to PHP; there is no intermediate HTTP application server.
 
-If using a CDN/DNS proxy, establish origin TLS first and use end-to-end HTTPS. Avoid a mode that sends plain HTTP to the origin. Laravel production rejects insecure requests; incorrect forwarded headers or TRUSTED_PROXIES can therefore cause an HTTPS-required error even when your browser uses HTTPS.
+Production rejects insecure application requests. Finish certificate issuance and use the HTTPS URL for login. Certbot's HTTP certificate challenge can still be served from .well-known. See [Laravel's deployment guidance](https://laravel.com/php/docs/13.x/deployment) and [Certbot's Nginx instructions](https://certbot.eff.org/instructions).
 
-## 8. Verify deployment
+## 6. Persistent queue worker
+
+Review `deploy/lifeos-worker.conf`, especially its PHP binary and project path:
+
+```bash
+sudo cp deploy/lifeos-worker.conf /etc/supervisor/conf.d/lifeos-worker.conf
+sudo supervisorctl reread
+sudo supervisorctl update
+sudo supervisorctl status
+```
+
+It runs one database queue worker as www-data, retries failures, rotates its log and restarts automatically. Keep the worker timeout below the database queue's retry_after setting. See [Laravel queue supervision](https://laravel.com/php/docs/13.x/queues#supervisor-configuration).
+
+## 7. Scheduler
+
+Add this one entry using `sudo crontab -u www-data -e`, preserving any entries for other applications:
+
+```cron
+* * * * * cd /srv/lifeos && /usr/bin/php8.5 artisan schedule:run >> /srv/lifeos/storage/logs/scheduler.log 2>&1
+```
+
+Adjust the PHP binary for an existing 8.4 host. Add log rotation for scheduler.log on the server. Do not also run a persistent schedule:work process in production. Reminders respect the user's timezone and quiet hours; configure them in LifeOS. Current delivery is in-app, not external push/email/SMS. See [Laravel's scheduler](https://laravel.com/php/docs/13.x/scheduling).
+
+## 8. Verify and access on your phone
 
 ```bash
 curl -I https://lifeos.example.com/login
 curl --fail https://lifeos.example.com/up
-sudo docker compose ps
-sudo docker compose logs --tail=100 app web queue scheduler
-sudo docker compose exec app php artisan migrate:status
-sudo docker compose exec app php artisan schedule:list
-sudo docker compose exec app php artisan queue:failed
+sudo -u www-data php artisan migrate:status
+sudo -u www-data php artisan schedule:list
+sudo -u www-data php artisan queue:failed
+sudo supervisorctl status
 ```
 
-Sign in from desktop and phone. Enter actual examination dates. Verify editable units, tasks/routines, finance calculations, private journals and a reminder outside quiet hours. Do not mistake a healthy `/up` response for verification of every workflow.
+Sign in and verify units, real exam dates, tasks, financial calculations, journal privacy and a reminder outside quiet hours. Server deployment is not verified merely by a healthy /up route; these instructions still require execution on your actual VPS.
 
-Docker/Contabo deployment has not been tested in this workspace. Validate this first deployment in staging or an isolated instance. TEST_REPORT.md documents local application checks; they do not validate the production proxy, certificates or container runtime.
+On your phone, open `https://lifeos.example.com`. Use **Add to Home screen** or **Install app** if your browser offers it. No APK, Android Studio, device connection or token is needed. Your computer's localhost address is not a hosted phone address.
 
-## 9. Backups and updates
+For steps: open **Activity / Walking**, choose the date, enter the number shown on your itel watch and save. Entering the same date again corrects that day's total instead of adding duplicate steps. Goal and history charts update from these records. There is no automatic watch synchronization or CSV import.
 
-The database persists in the `lifeos_postgres-data` volume. Never run `docker compose down -v` during routine operations: that removes database volumes. Changing POSTGRES_PASSWORD in `.env` does not rotate a password inside an already initialized database.
+## 9. Backups and recovery
 
-Create a backup:
+Before relying on the system, back up PostgreSQL and preserve APP_KEY separately. Example manual backup, as deploy:
 
 ```bash
-cd /srv/lifeos
 umask 077
-mkdir -p backups
-backup_file="backups/lifeos-$(date -u +%Y%m%dT%H%M%SZ).dump"
-sudo docker compose exec -T db pg_dump -U lifeos -d lifeos -Fc > "$backup_file"
-test -s "$backup_file"
-chmod 600 "$backup_file"
+mkdir -p /srv/lifeos-backups
+pg_dump -h 127.0.0.1 -U lifeos -W -Fc lifeos > /srv/lifeos-backups/lifeos-$(date -u +%Y%m%dT%H%M%SZ).dump
 ```
 
-Encrypt before copying off-site. For example, install age and run `age -p -o "$backup_file.age" "$backup_file"`, choosing a strong private passphrase. Keep that passphrase and APP_KEY separately from backups. Schedule monitored daily backups with retention after initial validation. Server snapshots are useful before updates but do not replace independent encrypted database backups.
+The command prompts for the database password. Verify its exit status and nonempty archive. Encrypt archives before moving them off-site. For automation, use a protected password/secret mechanism, monitored failures, daily scheduling and retention. Server snapshots do not replace independent database backups.
 
-Test restoration into a separate empty database, never over live personal data:
+Restore first into a separate disposable database owned by lifeos. Test records and journal decryption with the original APP_KEY in an isolated staging app. Do not overwrite live personal data for a recovery drill or run staging notification workers against live data.
 
-```bash
-sudo docker compose exec db createdb -U lifeos lifeos_restore_check
-sudo docker compose exec -T db pg_restore -U lifeos --exit-on-error --no-owner -d lifeos_restore_check < "$backup_file"
-```
+## 10. Updates
 
-If that database exists, choose another disposable name instead of overwriting it. Check restored records and journal decryption in an isolated staging app using the original APP_KEY. Do not start staging workers against live notification data.
-
-For backward-compatible application updates, back up first and review/test migrations:
+Back up first and review/test migrations. For a planned deployment:
 
 ```bash
 cd /srv/lifeos
+sudo -u www-data php artisan down
 git pull --ff-only
-sudo docker compose build
-sudo docker compose run --rm app php artisan migrate --force
-sudo docker compose up -d --force-recreate app web queue scheduler
-sudo docker compose ps
+composer install --no-dev --prefer-dist --optimize-autoloader --no-interaction
+composer check-platform-reqs --no-dev
+npm ci
+npm run build
+sudo -u www-data php artisan migrate --force
+sudo -u www-data php artisan config:cache
+sudo -u www-data php artisan route:cache
+sudo -u www-data php artisan view:cache
+sudo -u www-data php artisan queue:restart
+sudo -u www-data php artisan up
 ```
 
-Breaking schema changes need a planned maintenance window and tested rollback. Keep the previous release/image available. Recreate workers and scheduler along with the app so all run the same version. Do not regenerate APP_KEY or remove database volumes.
+If a step fails, investigate while maintenance remains enabled; do not blindly continue. Keep the previous release and a tested backup. Breaking database changes require a separate rollback plan. Restart workers after deployment; do not regenerate APP_KEY. Confirm PHP opcache picks up the release, reloading the correct PHP-FPM service if needed. On a shared server, a PHP-FPM reload can also affect other sites using that service.
 
-## 10. Access the complete system on your phone
-
-1. Open your phone's browser and visit `https://lifeos.example.com`.
-2. Sign in with your LifeOS account.
-3. Use mobile navigation for academics, finance, planner, engineering, spiritual growth and wellness.
-4. Choose **Add to Home screen** or **Install app** if your browser offers it. The label varies by browser/device.
-
-The home-screen shortcut opens the website and still needs network access. It does not collect background steps. Your computer's `127.0.0.1:8000` address is not a hosted address; on the phone, localhost means the phone itself.
-
-## 11. Install the Android step companion
-
-The debug APK already exists on this computer:
-
-```text
-C:\Users\HarrisonOpondo\Desktop\lifeos\android\app\build\outputs\apk\debug\app-debug.apk
-```
-
-Transfer that file privately to the phone, for example using USB. Open it in the file manager and follow Android's installation prompts. If asked, permit installation from that specific source, then disable the permission afterwards. Device/account policies can prevent manual installation; follow those policies.
-
-Alternatively, authorize this computer for USB debugging and run from the project folder in Windows PowerShell:
-
-```powershell
-& '.local\android-sdk\platform-tools\adb.exe' devices
-& '.local\android-sdk\platform-tools\adb.exe' install -r 'android\app\build\outputs\apk\debug\app-debug.apk'
-```
-
-See Android's [hardware-device connection guide](https://developer.android.com/studio/run/device). LifeOS requires Android 9/API 28 or newer; Health Connect and sensor availability still depend on the device.
-
-Connect it:
-
-1. On the hosted website, open **Preferences**, confirm your password and select **Create companion token**. Copy it immediately; tokens expire in 90 days.
-2. Open the native **LifeOS** app on the phone.
-3. Enter `https://lifeos.example.com` as the server address, paste the token and select **Connect account**. Your account password is not entered into the companion.
-4. Select **Grant Health Connect permissions**. Allow step reading and background access if supported. Health Connect needs a source that actually records steps.
-5. If necessary, select **Start step sensor tracking**, grant activity/notification permissions and retain its tracking notification. A phone without a sensor needs another step source.
-6. Select **Sync now**, then **Refresh connection status**. Check the website's **Activity** page for the device, sync time and steps.
-
-Keep tokens out of chats, repositories, URLs and screenshots. Revoke a lost device through the website. Android can delay background work or stop tracking; uninterrupted real-time monitoring is not guaranteed.
-
-The current APK is a test build, not a Google Play listing, and has no automatic-update service. For regular distribution, generate a signed release APK in Android Studio using **Build → Generate Signed App Bundle or APK** and keep the signing key/password private. Retain that key for future updates; see Android's [release signing guide](https://developer.android.com/build/build-for-release). Moving from debug to a differently signed release can require uninstalling the debug build, clearing its local token/pending data. Sync first, then reconnect after installation.
-
-The APK builds and unit tests pass, but real-phone permissions, walking accuracy, offline retries and battery/background behavior still need device validation.
-
-## 12. Troubleshooting
+## Troubleshooting
 
 | Symptom | Check |
 |---|---|
-| Domain unavailable | DNS A/AAAA, network/OS firewall, Nginx status, certificate |
-| 502 error | Container status/logs, PHP-FPM, matching proxy/host port |
-| HTTPS-required message or loop | Forwarded headers, subnet/TRUSTED_PROXIES, CDN origin HTTPS |
-| Login/419 errors | APP_URL, stable APP_KEY, real HTTPS, secure cookies; retry a fresh browser session after correcting configuration |
-| No registration form | Expected in production; use the owner CLI command |
-| Reminders absent | Worker/scheduler, quiet hours, failed jobs; external delivery is not configured |
-| Android cannot connect | Reachable valid HTTPS domain, token, phone network; not localhost |
-| Android 401/403 | Expired/revoked token or device binding; issue a fresh token and reconnect |
-| No steps | Data producer, permissions, sensor support, foreground service, device battery policy |
-| Old website version | Rebuild images/assets and recreate app/web/queue/scheduler; preserve the database volume |
+| 502 | PHP-FPM service and the socket in the dedicated Nginx site |
+| Missing assets | public/build/manifest.json and npm run build |
+| Permission errors | www-data read access to source/.env and write access only to storage/bootstrap/cache |
+| 419/login loop | HTTPS, APP_URL, stable APP_KEY and secure session cookies |
+| Database error | Dedicated role/password, PDO PostgreSQL, host/port and migrations |
+| No reminders | Supervisor worker, cron entry, quiet hours and failed jobs |
+| Cannot open on phone | Public HTTPS domain, DNS and firewall; not localhost |
+| Incorrect steps | Edit the existing day's watch total; no automatic collection is configured |

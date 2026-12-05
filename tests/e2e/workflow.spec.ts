@@ -12,9 +12,7 @@ test("owner can sign in, manage units, create an exam, and use the mobile layout
         .getByLabel("Password", { exact: true })
         .fill(credentials.password);
     await page.getByRole("button", { name: "Sign in to LifeOS" }).click();
-    await expect(
-        page.getByRole("heading", { name: "A good day to grow, Harrison." }),
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Overview" })).toBeVisible();
     await page.screenshot({
         path: ".local/dashboard-desktop.png",
         fullPage: true,
@@ -72,9 +70,7 @@ test("owner can sign in, manage units, create an exam, and use the mobile layout
     await page.goto("/");
     await page.getByRole("button", { name: "Toggle navigation" }).click();
     await page.getByRole("link", { name: "My planner", exact: true }).click();
-    await expect(
-        page.getByRole("heading", { name: "Make room for your day." }),
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Planner" })).toBeVisible();
     await page.screenshot({
         path: ".local/planner-mobile.png",
         fullPage: true,
@@ -95,9 +91,7 @@ test("manual finance, private journal and explicit export work in the browser", 
         .getByLabel("Password", { exact: true })
         .fill(credentials.password);
     await page.getByRole("button", { name: "Sign in to LifeOS" }).click();
-    await expect(
-        page.getByRole("heading", { name: "A good day to grow, Harrison." }),
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Overview" })).toBeVisible();
     await page.goto("/finance");
     await page.getByRole("button", { name: "Add transaction" }).click();
     await page.getByLabel("Amount (KES)").fill("123.45");
@@ -156,4 +150,38 @@ test("manual finance, private journal and explicit export work in the browser", 
     expect(await page.locator(".calendar-day").count()).toBeGreaterThanOrEqual(
         28,
     );
+});
+
+test("watch totals can be entered and corrected without pairing a device", async ({
+    page,
+}) => {
+    const c = JSON.parse(readFileSync(".local/e2e.json", "utf8"));
+    await page.goto("/login");
+    await page.getByLabel("Email address").fill(c.email);
+    await page.getByLabel("Password", { exact: true }).fill(c.password);
+    await page.getByRole("button", { name: "Sign in to LifeOS" }).click();
+    await expect(
+        page.getByRole("heading", { name: "Overview", exact: true }),
+    ).toBeVisible();
+    await page.goto("/fitness");
+    await page.getByLabel("Steps", { exact: true }).fill("8200");
+    await page.getByRole("button", { name: "Save daily steps" }).click();
+    await expect(
+        page.getByText("8,200", { exact: true }).first(),
+    ).toBeVisible();
+    await page.getByLabel("Steps", { exact: true }).fill("9300");
+    await page.getByRole("button", { name: "Save daily steps" }).click();
+    await expect(
+        page.getByText("9,300", { exact: true }).first(),
+    ).toBeVisible();
+    await page.screenshot({
+        path: ".local/walking-desktop.png",
+        fullPage: true,
+    });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.screenshot({
+        path: ".local/walking-mobile.png",
+        fullPage: true,
+    });
+    await expect(page.getByText("Connect a device")).toHaveCount(0);
 });

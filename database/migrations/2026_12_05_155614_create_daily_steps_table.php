@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -17,11 +18,11 @@ return new class extends Migration
             $table->date('date');
             $table->unsignedInteger('steps');
             $table->timestamps();
-            $table->unique(['user_id','date']);
+            $table->unique(['user_id', 'date']);
         });
-        \Illuminate\Support\Facades\DB::table('activity_records')->selectRaw('user_id, date, MAX(steps) as steps')->groupBy('user_id','date')->orderBy('user_id')->orderBy('date')->chunk(500, function ($rows) {
+        DB::table('activity_records')->selectRaw('user_id, date, MAX(steps) as steps')->groupBy('user_id', 'date')->orderBy('user_id')->orderBy('date')->chunk(500, function ($rows) {
             foreach ($rows as $row) {
-                \Illuminate\Support\Facades\DB::table('daily_steps')->insert(['user_id'=>$row->user_id,'date'=>$row->date,'steps'=>$row->steps,'created_at'=>now(),'updated_at'=>now()]);
+                DB::table('daily_steps')->insert(['user_id' => $row->user_id, 'date' => $row->date, 'steps' => $row->steps, 'created_at' => now(), 'updated_at' => now()]);
             }
         });
     }

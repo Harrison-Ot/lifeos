@@ -33,8 +33,9 @@ class FinanceController extends Controller
             return $g;
         });
 
-        $chart=DB::table('financial_transactions')->where('user_id',$u)->whereBetween('date',[$from,$to])->selectRaw("date, SUM(CASE WHEN kind = 'income' THEN amount_minor ELSE 0 END) AS income, -SUM(CASE WHEN kind = 'expense' THEN amount_minor ELSE 0 END) AS expenses")->groupBy('date')->orderBy('date')->get();
-        return Inertia::render('Finance', ['chart'=>$chart,'summary' => $service->summary($u, $from, $to), 'transactions' => DB::table('financial_transactions')->where('user_id', $u)->whereBetween('date', [$from, $to])->orderByDesc('id')->paginate(30), 'categories' => DB::table('financial_categories')->where('user_id', $u)->get(), 'budgets' => $budgets, 'debts' => $debts, 'goals' => $goals, 'range' => compact('from', 'to')]);
+        $chart = DB::table('financial_transactions')->where('user_id', $u)->whereBetween('date', [$from, $to])->selectRaw("date, SUM(CASE WHEN kind = 'income' THEN amount_minor ELSE 0 END) AS income, -SUM(CASE WHEN kind = 'expense' THEN amount_minor ELSE 0 END) AS expenses")->groupBy('date')->orderBy('date')->get();
+
+        return Inertia::render('Finance', ['chart' => $chart, 'summary' => $service->summary($u, $from, $to), 'transactions' => DB::table('financial_transactions')->where('user_id', $u)->whereBetween('date', [$from, $to])->orderByDesc('id')->paginate(30), 'categories' => DB::table('financial_categories')->where('user_id', $u)->get(), 'budgets' => $budgets, 'debts' => $debts, 'goals' => $goals, 'range' => compact('from', 'to')]);
     }
 
     public function store(Request $r, FinanceService $s)

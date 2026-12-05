@@ -8,6 +8,7 @@ use App\Http\Controllers\ResourceController;
 use App\Http\Controllers\SemesterController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\SetupController;
+use App\Http\Controllers\StepController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
@@ -22,9 +23,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/reports', ReportController::class);
     Route::post('/semesters/copy', [SemesterController::class, 'copy']);
     Route::get('/planner', [DashboardController::class, 'planner']);
-    Route::get('/fitness',[\App\Http\Controllers\StepController::class,'index']);
-    Route::post('/fitness',[\App\Http\Controllers\StepController::class,'store']);
-    Route::delete('/fitness/{date}',[\App\Http\Controllers\StepController::class,'destroy']);
+    Route::get('/fitness', [StepController::class, 'index']);
+    Route::post('/fitness', [StepController::class, 'store']);
+    Route::delete('/fitness/{date}', [StepController::class, 'destroy']);
     Route::get('/finance', [FinanceController::class, 'index']);
     Route::post('/finance/transactions', [FinanceController::class, 'store'])->middleware('throttle:60,1');
     Route::post('/finance/transactions/{id}/reverse', [FinanceController::class, 'reverse']);

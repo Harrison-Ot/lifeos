@@ -43,5 +43,4 @@ class DashboardController extends Controller
 
         return Inertia::render('Planner', ['events' => $s->events($r->user()->id, $start->utc()->toDateTimeString(), $end->utc()->toDateTimeString()), 'suggestions' => $s->suggestions($r->user()->id), 'week' => $start->toDateString(), 'anchor' => $anchor->toDateString(), 'view' => $view, 'dayCount' => (int) $start->diffInDays($end)]);
     }
-
 }
