@@ -16,6 +16,10 @@ Daily steps belong to a user and have a unique (user_id,date) constraint. StepCo
 
 ## Visual analytics
 
+Activity adds lifestyle_days (unique owner/date) and lifestyle_preferences (unique owner). Section-specific updates preserve other check-ins, serialize writes with an owner lock and keep the best set within the recorded total. Meal notes use encrypted casts. Lifestyle records and preferences are excluded from ordinary exports and cascade on account deletion. Activity reads the latest 90 days; charts use actual entries.
+
+Water reminders are explicitly scheduled for the remaining times today in the owner's timezone, stored in UTC and delivered by the existing reminder scheduler/worker with quiet-hour handling. Rescheduling replaces pending occurrences and uses the reminder uniqueness constraint to avoid repeating delivered occurrences. Cancellation removes pending water reminders only. There is no automatic daily recurrence.
+
 The overview puts a seven-day focus chart before operational lists, with selectable revision/coding series, academic stacked bars and finance comparisons. Finance trends aggregate the full selected transaction period, not a paginated subset. Walking charts show gaps for missing days, a goal reference and 14/30/90-day selection. Averages use recorded days only. Reports keep unrelated domains separate. The navy/teal palette, restrained panels, numeric typography and editorial headings carry across responsive and dark layouts.
 
 ## Privacy and deployment

@@ -1,4 +1,4 @@
-﻿import { test, expect } from "@playwright/test";
+import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
 test("owner can sign in, manage units, create an exam, and use the mobile layout", async ({
     page,
@@ -207,7 +207,7 @@ test("strength, hydration, meals and personal targets work together", async ({
     await page.getByLabel("Best single set", { exact: true }).fill("25");
     await page.getByLabel("Squats / sit-to-stands", { exact: true }).fill("20");
     await page
-        .getByLabel("Aerobic movement (minutes)", { exact: true })
+        .getByLabel("Moderate aerobic movement (minutes)", { exact: true })
         .fill("30");
     await page.getByRole("button", { name: "Save strength check-in" }).click();
     await expect(page.getByRole("status")).toContainText("Check-in saved.");
@@ -223,7 +223,9 @@ test("strength, hydration, meals and personal targets work together", async ({
         .getByLabel("Body weight (kg, optional)", { exact: true })
         .fill("58");
     await page.getByRole("button", { name: "Save meals & weight" }).click();
-    await expect(page.getByText("81?116 g/day", { exact: true })).toBeVisible();
+    await expect(
+        page.getByText("81\u2013116 g/day", { exact: true }),
+    ).toBeVisible();
     await page
         .getByText("Personal targets & water-break times", { exact: true })
         .click();
@@ -244,15 +246,20 @@ test("strength, hydration, meals and personal targets work together", async ({
     await expect(
         page.getByLabel("Best single set", { exact: true }),
     ).toHaveValue("25");
-    await expect(page.getByLabel("Breakfast", { exact: true })).toHaveValue(
-        "2 eggs, oats and milk",
-    );
+    await expect(
+        page.getByRole("textbox", { name: "Breakfast", exact: true }),
+    ).toHaveValue("2 eggs, oats and milk");
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.screenshot({
         path: ".local/health-desktop.png",
-        fullPage: true,
+        fullPage: false,
     });
     await page.setViewportSize({ width: 390, height: 844 });
     await page.evaluate(() => window.scrollTo(0, 0));
-    await page.screenshot({ path: ".local/health-mobile.png", fullPage: true });
+    await expect(async () => {
+        const arc = page.locator(".personal-gauge .recharts-pie-sector path").first();
+        const box = await arc.boundingBox();
+        expect(box?.width).toBeGreaterThan(70);
+    }).toPass();
+    await page.screenshot({ path: ".local/health-mobile.png", fullPage: false });
 });

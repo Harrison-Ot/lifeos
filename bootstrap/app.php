@@ -18,7 +18,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [HandleInertiaRequests::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->dontFlash(['password', 'password_confirmation', 'body', 'notes', 'context', 'coping_strategy', 'description', 'token','breakfast','lunch','dinner','snacks','weight_kg','starting_weight_kg']);
+        $exceptions->dontFlash(['password', 'password_confirmation', 'body', 'notes', 'context', 'coping_strategy', 'description', 'token', 'breakfast', 'lunch', 'dinner', 'snacks', 'weight_kg', 'starting_weight_kg']);
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );

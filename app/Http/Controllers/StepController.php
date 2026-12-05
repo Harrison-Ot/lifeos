@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\LifestyleDay;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -15,8 +16,8 @@ class StepController extends Controller
         $today = now()->timezone($request->user()->timezone ?? 'Africa/Nairobi')->toDateString();
 
         return Inertia::render('Fitness', [
-            'lifestyle'=>\App\Models\LifestyleDay::where('user_id',$request->user()->id)->where('date','>=',now()->subDays(90)->toDateString())->orderBy('date')->get(),
-            'healthProfile'=>DB::table('lifestyle_preferences')->where('user_id',$request->user()->id)->first(),
+            'lifestyle' => LifestyleDay::where('user_id', $request->user()->id)->where('date', '>=', now()->subDays(90)->toDateString())->orderBy('date')->get(),
+            'healthProfile' => DB::table('lifestyle_preferences')->where('user_id', $request->user()->id)->first(),
             'today' => $today, 'goal' => $request->user()->step_goal,
             'history' => DB::table('daily_steps')->where('user_id', $request->user()->id)->where('date', '>=', now()->subDays(365)->toDateString())->orderByDesc('date')->get(['date', 'steps']),
         ]);

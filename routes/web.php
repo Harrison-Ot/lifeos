@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FinanceController;
+use App\Http\Controllers\LifestyleController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ResourceController;
 use App\Http\Controllers\SemesterController;
@@ -24,11 +25,11 @@ Route::middleware('auth')->group(function () {
     Route::post('/semesters/copy', [SemesterController::class, 'copy']);
     Route::get('/planner', [DashboardController::class, 'planner']);
     Route::get('/fitness', [StepController::class, 'index']);
-    Route::post('/fitness/lifestyle/{section}',[\App\Http\Controllers\LifestyleController::class,'save']);
-    Route::put('/fitness/preferences',[\App\Http\Controllers\LifestyleController::class,'preferences']);
-    Route::delete('/fitness/water-reminders',[\App\Http\Controllers\LifestyleController::class,'cancelReminders']);
-    Route::post('/fitness/water-reminders',[\App\Http\Controllers\LifestyleController::class,'reminders']);
-    Route::delete('/fitness/lifestyle/{date}',[\App\Http\Controllers\LifestyleController::class,'destroy']);
+    Route::post('/fitness/lifestyle/{section}', [LifestyleController::class, 'save']);
+    Route::put('/fitness/preferences', [LifestyleController::class, 'preferences']);
+    Route::delete('/fitness/water-reminders', [LifestyleController::class, 'cancelReminders']);
+    Route::post('/fitness/water-reminders', [LifestyleController::class, 'reminders']);
+    Route::delete('/fitness/lifestyle/{date}', [LifestyleController::class, 'destroy']);
     Route::post('/fitness', [StepController::class, 'store']);
     Route::delete('/fitness/{date}', [StepController::class, 'destroy']);
     Route::get('/finance', [FinanceController::class, 'index']);

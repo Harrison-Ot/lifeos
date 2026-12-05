@@ -133,7 +133,7 @@ export default function LifestylePanel({
                     }
                     target={targets.weekly_movement_target}
                     unit="min"
-                    note="Seven days ending on the selected date. Keep aerobic time separate from repetitions."
+                    note="Moderate aerobic minutes over seven days ending on the selected date; repetitions are tracked separately."
                 />
             </div>
             <DayForms
@@ -472,6 +472,7 @@ function Gauge({
                                 { value: 100 - percent },
                             ]}
                             dataKey="value"
+                            isAnimationActive={false}
                             startAngle={180}
                             endAngle={0}
                             cy="85%"
@@ -565,7 +566,7 @@ function DayForms({
                                 ["plank_seconds", "Plank hold (seconds)"],
                                 [
                                     "movement_minutes",
-                                    "Aerobic movement (minutes)",
+                                    "Moderate aerobic movement (minutes)",
                                 ],
                             ] as const
                         ).map(([key, label]) => (
@@ -865,7 +866,7 @@ function ProfileForm({ profile }: { profile: HealthProfile }) {
                         />
                     </label>
                     <label>
-                        Weekly aerobic minutes target
+                        Weekly moderate-activity minutes target
                         <input
                             type="number"
                             min="1"

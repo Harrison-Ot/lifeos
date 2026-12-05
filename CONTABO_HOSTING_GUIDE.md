@@ -214,5 +214,6 @@ If a step fails, investigate while maintenance remains enabled; do not blindly c
 | 419/login loop | HTTPS, APP_URL, stable APP_KEY and secure session cookies |
 | Database error | Dedicated role/password, PDO PostgreSQL, host/port and migrations |
 | No reminders | Supervisor worker, cron entry, quiet hours and failed jobs |
+| No water breaks | In Activity, schedule today's remaining breaks after choosing times; future days need scheduling again. Check worker/cron and quiet hours. |
 | Cannot open on phone | Public HTTPS domain, DNS and firewall; not localhost |
 | Incorrect steps | Edit the existing day's watch total; no automatic collection is configured |

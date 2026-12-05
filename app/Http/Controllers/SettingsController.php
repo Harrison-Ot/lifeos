@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\DomainRecord;
+use App\Models\LifestyleDay;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -36,7 +37,11 @@ class SettingsController extends Controller
             $data[$table] = DB::table($table)->where('user_id', $u)->get();
         }
 
-        if($r->boolean('include_sensitive')){$data['lifestyle_days']=\App\Models\LifestyleDay::where('user_id',$u)->get();$data['lifestyle_preferences']=DB::table('lifestyle_preferences')->where('user_id',$u)->get();}
+        if ($r->boolean('include_sensitive')) {
+            $data['lifestyle_days'] = LifestyleDay::where('user_id', $u)->get();
+            $data['lifestyle_preferences'] = DB::table('lifestyle_preferences')->where('user_id', $u)->get();
+        }
+
         return response()->streamDownload(fn () => print (json_encode($data, JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR)), 'lifeos-export.json', ['Content-Type' => 'application/json', 'Cache-Control' => 'no-store']);
     }
 

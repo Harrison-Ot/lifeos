@@ -20,8 +20,12 @@ Standard Laravel + Inertia + React + TypeScript web application with PostgreSQL.
 - [x] Add walking chart periods, goal line, zoom brush and recorded-day metrics.
 - [x] Add full-period financial trend chart and enlarge report visualizations.
 - [x] Apply restrained navy navigation, palette accents, editorial typography and simpler copy.
-- [x] Backend/PostgreSQL: 35 passing tests, 462 assertions on each database. Frontend checks/build and all three browser workflows pass. TEST_REPORT.md updated.
+- [x] Backend/PostgreSQL: 40 passing tests, 528 assertions on each database. Frontend checks/build pass. See TEST_REPORT.md for browser verification.
 - [x] Inspect desktop/mobile chart screenshots; revised spacing, navigation and isolated-day chart markers.
+- [x] Add strength and hydration gauges, best-set history, meal portions and weight trends with editable targets.
+- [x] Add source-linked adult strength, nutrition, hydration and recovery guidance; distinguish total repetitions from a single set.
+- [x] Encrypt meal notes, restrict sensitive exports, enforce ownership and validate partial updates.
+- [x] Add optional water-break scheduling for today's remaining times and cancellation.
 
 ## Operational tasks
 - [ ] Deploy on the user's actual Contabo host and configure its real domain/TLS.
