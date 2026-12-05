@@ -27,8 +27,8 @@ export default function Settings({
     const [errors, setErrors] = useState("");
     return (
         <Layout
-            title="Your space, your preferences."
-            subtitle="Set your rhythm and keep your data in your hands."
+            title="Preferences"
+            subtitle="Account settings, privacy and daily targets."
         >
             <div className="two-columns">
                 <form
@@ -72,12 +72,7 @@ export default function Settings({
                     </button>
                 </form>
                 <section className="card">
-                    <h2>Android connection</h2>
-                    <p className="muted">
-                        Confirm your password to create a revocable companion
-                        token. Paste it into the Android app. Tokens expire in
-                        90 days. Use HTTPS outside local development.
-                    </p>
+                    <h2>Privacy & data</h2>
                     <label>
                         Current password
                         <input
@@ -87,31 +82,6 @@ export default function Settings({
                             onChange={(e) => setPassword(e.target.value)}
                         />
                     </label>
-                    <button
-                        className="btn primary"
-                        onClick={() =>
-                            router.post(
-                                "/settings/tokens",
-                                { password },
-                                {
-                                    onError: (e) =>
-                                        setErrors(Object.values(e).join(" ")),
-                                    onSuccess: () => setPassword(""),
-                                },
-                            )
-                        }
-                    >
-                        Create companion token
-                    </button>
-                    {token && (
-                        <div className="token">
-                            <strong>Copy now; shown only once.</strong>
-                            <code>{token}</code>
-                        </div>
-                    )}
-                    <p className="fine muted">
-                        Manage and revoke registered devices from Activity.
-                    </p>
                     <h2>Export your records</h2>
                     <p className="muted">
                         Exports contain personal information. Keep downloaded
@@ -142,21 +112,8 @@ export default function Settings({
             <section className="card danger-zone">
                 <h2>Data deletion</h2>
                 <p>
-                    Enter your current password above before deleting activity
-                    history or your account. Account deletion is permanent.
+                    Enter your current password above before deleting your account. Account deletion is permanent.
                 </p>
-                <button
-                    className="btn"
-                    onClick={() =>
-                        router.delete("/settings/activity", {
-                            data: { password },
-                            onError: (e) =>
-                                setErrors(Object.values(e).join(" ")),
-                        })
-                    }
-                >
-                    Delete activity history
-                </button>
                 <label>
                     Type DELETE MY ACCOUNT
                     <input

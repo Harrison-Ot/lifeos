@@ -12,7 +12,7 @@ class SettingsController extends Controller
 {
     public function index(Request $r)
     {
-        return Inertia::render('Settings', ['preferences' => $r->user()->only('name', 'timezone', 'step_goal', 'quiet_start', 'quiet_end', 'date_format', 'time_format', 'study_start', 'study_end'), 'token' => $r->session()->get('new_token')]);
+        return Inertia::render('Settings', ['preferences' => $r->user()->only('name', 'timezone', 'step_goal', 'quiet_start', 'quiet_end', 'date_format', 'time_format', 'study_start', 'study_end')]);
     }
 
     public function update(Request $r)
@@ -21,34 +21,6 @@ class SettingsController extends Controller
         $r->user()->forceFill($d)->save();
 
         return back()->with('success', 'Preferences updated.');
-    }
-
-    public function token(Request $r)
-    {
-        $r->validate(['password' => 'required|current_password:web']);
-        $token = $r->user()->createToken('Android companion', ['activity:read', 'activity:write'], now()->addDays(90));
-
-        return back()->with('new_token', $token->plainTextToken)->with('success', 'Copy this token now. It expires in 90 days.');
-    }
-
-    public function revoke(Request $r, int $id)
-    {
-        DB::transaction(function () use ($r, $id) {
-            $d = DB::table('connected_devices')->where('user_id', $r->user()->id)->where('id', $id)->first();
-            abort_unless($d, 404);
-            $r->user()->tokens()->where('id', $d->token_id)->delete();
-            DB::table('connected_devices')->where('id', $id)->update(['revoked_at' => now()]);
-        });
-
-        return back()->with('success', 'Device access revoked.');
-    }
-
-    public function deleteActivity(Request $r)
-    {
-        $r->validate(['password' => 'required|current_password:web']);
-        DB::table('activity_records')->where('user_id', $r->user()->id)->delete();
-
-        return back()->with('success', 'Activity history deleted.');
     }
 
     public function export(Request $r)
@@ -60,7 +32,7 @@ class SettingsController extends Controller
             if (in_array($config['group'], ['Wellness', 'Spiritual']) && ! $r->boolean('include_sensitive')) {
                 continue;
             }$data[$key] = DomainRecord::resource($key)->newQuery()->where('user_id', $u)->get()->toArray();
-        }foreach (['financial_transactions', 'debts', 'debt_repayments', 'savings_contributions', 'activity_records'] as $table) {
+        }foreach (['financial_transactions', 'debts', 'debt_repayments', 'savings_contributions', 'daily_steps'] as $table) {
             $data[$table] = DB::table($table)->where('user_id', $u)->get();
         }
 
@@ -73,7 +45,7 @@ class SettingsController extends Controller
         $user = $r->user();
         Auth::logout();
         DB::transaction(function () use ($user) {
-            $user->tokens()->delete();
+            DB::table('personal_access_tokens')->where('tokenable_type',get_class($user))->where('tokenable_id',$user->id)->delete();
             $user->notifications()->delete();
             DB::table('password_reset_tokens')->where('email', $user->email)->delete();
             DB::table('sessions')->where('user_id', $user->id)->delete();

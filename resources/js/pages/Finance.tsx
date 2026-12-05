@@ -1,9 +1,11 @@
 import { FormEvent, useState } from "react";
 import { Link, useForm, router } from "@inertiajs/react";
+import {ResponsiveContainer,ComposedChart,Area,Line,XAxis,YAxis,Tooltip,CartesianGrid,Legend} from "recharts";
 import { Plus, Wallet } from "lucide-react";
 import Layout from "../components/Layout";
 import { money, Row, toMinor } from "../types";
 type Props = {
+    chart: {date:string;income:number;expenses:number}[];
     summary: {
         income_minor: number;
         expense_minor: number;
@@ -59,8 +61,8 @@ export default function Finance(p: Props) {
     }
     return (
         <Layout
-            title="A clearer picture of your money."
-            subtitle="One place for your income, spending and the things you're saving for."
+            title="Finances"
+            subtitle="Accounts, spending and cash flow."
             actions={
                 <button className="btn primary" onClick={() => setOpen(true)}>
                     <Plus size={16} />
@@ -106,7 +108,7 @@ export default function Finance(p: Props) {
                     </h2>
                 </section>
             </div>
-            <div className="account-grid">
+            <section className="card chart-panel"><div className="chart-heading"><div><span className="section-index">CASH FLOW / SELECTED PERIOD</span><h2>Income & expenditure</h2></div><span className="section-index">{p.range.from} — {p.range.to}</span></div><ResponsiveContainer width="100%" height={300}><ComposedChart data={p.chart}><CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="3 5"/><XAxis dataKey="date" tick={{fontSize:11}} tickFormatter={v=>String(v).slice(5)}/><YAxis tick={{fontSize:11}} tickFormatter={v=>Number(v)/100>=1000?`${Math.round(Number(v)/100000)}k`:String(Number(v)/100)} width={55}/><Tooltip contentStyle={{background:'var(--card)',border:'1px solid var(--border)'}} formatter={v=>money(Number(v))}/><Legend iconType="plainline"/><Area type="monotone" dataKey="income" name="Income (KES)" stroke="#229ebd" fill="#229ebd" fillOpacity={.12} strokeWidth={3}/><Line type="monotone" dataKey="expenses" name="Expenses (KES)" stroke="#fb8600" strokeWidth={2.5}/></ComposedChart></ResponsiveContainer>{!p.chart.length&&<p className="chart-caption">No transactions in this period.</p>}</section><div className="account-grid">
                 {p.summary.accounts.map((a) => (
                     <section className="account-card" key={a.id}>
                         <Wallet size={21} />

@@ -200,30 +200,6 @@ class LifeOsTest extends TestCase
         $this->assertSame(7500, $summary['accounts']->sum('balance_minor'));
     }
 
-    public function test_activity_retries_overlaps_stale_uploads_and_revocation(): void
-    {
-        $token = $this->owner->createToken('test', ['activity:read', 'activity:write'])->plainTextToken;
-        $headers = ['Authorization' => 'Bearer '.$token];
-        $device = $this->postJson('/api/devices', ['name' => 'Phone', 'device_key' => (string) Str::uuid()], $headers)->assertOk()->json('device_id');
-        $record = ['source' => 'health-connect', 'date' => '2026-12-01', 'steps' => 6000, 'recorded_at' => '2026-12-01T20:00:00Z'];
-        $d = ['device_id' => $device, 'records' => [$record]];
-        $this->postJson('/api/activity/sync', $d, $headers)->assertOk();
-        $this->postJson('/api/activity/sync', $d, $headers)->assertOk();
-        $this->postJson('/api/activity/sync', ['device_id' => $device, 'records' => [[...$record, 'source' => 'step-sensor', 'steps' => 5000]]], $headers)->assertOk();
-        $this->postJson('/api/activity/sync', ['device_id' => $device, 'records' => [[...$record, 'steps' => 100, 'recorded_at' => '2026-12-01T19:00:00Z']]], $headers)->assertOk();
-        $this->getJson('/api/activity?from=2026-12-01&to=2026-12-01', $headers)->assertOk()->assertJsonPath('days.0.steps', 6000);
-        $this->assertDatabaseCount('activity_records', 2);
-        $this->deleteJson('/api/devices/'.$device, [], $headers)->assertNoContent();
-        $this->postJson('/api/activity/sync', $d, $headers)->assertUnauthorized();
-    }
-
-    public function test_activity_device_and_token_ownership(): void
-    {
-        $t = $this->owner->createToken('read', ['activity:read'])->plainTextToken;
-        $this->postJson('/api/devices', ['name' => 'Phone', 'device_key' => (string) Str::uuid()], ['Authorization' => 'Bearer '.$t])->assertForbidden();
-        $this->postJson('/api/activity/sync', [])->assertUnauthorized();
-    }
-
     public function test_exports_require_explicit_sensitive_selection(): void
     {
         $this->make('private-journal-entries', ['title' => 'Private', 'date' => '2026-12-05', 'body' => 'Never in ordinary export']);
@@ -331,11 +307,4 @@ class LifeOsTest extends TestCase
         $this->assertSame(0, $s->summary($this->owner->id, '2020-01-01', '2035-01-01')['accounts']->sum('balance_minor'));
     }
 
-    public function test_read_only_tokens_cannot_register_or_sync_and_setup_is_closed(): void
-    {
-        $t = $this->owner->createToken('read', ['activity:read'])->plainTextToken;
-        $this->postJson('/api/devices', ['name' => 'Phone', 'device_key' => (string) Str::uuid()], ['Authorization' => 'Bearer '.$t])->assertForbidden();
-        $this->actingAs($this->owner)->get('/setup')->assertRedirect('/');
-        $this->get('/reports')->assertOk();
-    }
 }

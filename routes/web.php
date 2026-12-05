@@ -22,7 +22,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/reports', ReportController::class);
     Route::post('/semesters/copy', [SemesterController::class, 'copy']);
     Route::get('/planner', [DashboardController::class, 'planner']);
-    Route::get('/fitness', [DashboardController::class, 'fitness']);
+    Route::get('/fitness',[\App\Http\Controllers\StepController::class,'index']);
+    Route::post('/fitness',[\App\Http\Controllers\StepController::class,'store']);
+    Route::delete('/fitness/{date}',[\App\Http\Controllers\StepController::class,'destroy']);
     Route::get('/finance', [FinanceController::class, 'index']);
     Route::post('/finance/transactions', [FinanceController::class, 'store'])->middleware('throttle:60,1');
     Route::post('/finance/transactions/{id}/reverse', [FinanceController::class, 'reverse']);
@@ -31,9 +33,6 @@ Route::middleware('auth')->group(function () {
     Route::put('/settings', [SettingsController::class, 'update']);
     Route::post('/settings/export', [SettingsController::class, 'export']);
     Route::delete('/settings/account', [SettingsController::class, 'destroy']);
-    Route::post('/settings/tokens', [SettingsController::class, 'token']);
-    Route::delete('/settings/devices/{id}', [SettingsController::class, 'revoke']);
-    Route::delete('/settings/activity', [SettingsController::class, 'deleteActivity']);
     Route::get('/manage/{resource}', [ResourceController::class, 'index']);
     Route::post('/manage/{resource}', [ResourceController::class, 'store']);
     Route::put('/manage/{resource}/{id}', [ResourceController::class, 'update']);

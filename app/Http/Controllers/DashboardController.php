@@ -30,7 +30,7 @@ class DashboardController extends Controller
             $series[] = ['day' => $d->format('D'), 'revision' => (int) $get('revision-sessions')->where('status', 'completed')->whereDate('starts_at', $d->toDateString())->sum('minutes'), 'coding' => (int) $get('coding-sessions')->where('date', $d->toDateString())->sum('minutes')];
         }
 
-        return Inertia::render('Dashboard', ['today' => $today->toDateString(), 'agenda' => $schedule->events($u, $today->copy()->utc()->toDateTimeString(), $today->copy()->addDay()->utc()->toDateTimeString()), 'units' => $units, 'exams' => $get('examinations')->where('status', '!=', 'completed')->where('starts_at', '>=', now())->orderBy('starts_at')->limit(7)->get(), 'tasks' => $get('tasks')->where('status', 'pending')->orderBy('due_on')->limit(5)->get(), 'codingTasks' => $get('project-tasks')->where('status', 'pending')->limit(4)->get(), 'routines' => $get('routines')->get()->filter(fn ($routine) => str_contains(strtolower($routine->days), strtolower($today->format('D'))))->values(), 'routineCompletions' => $get('routine-completions')->where('date', $today->toDateString())->pluck('routine_id'), 'projects' => $get('projects')->where('status', 'active')->count(), 'steps' => (int) DB::table('activity_records')->where('user_id', $u)->where('date', $today->toDateString())->max('steps'), 'stepGoal' => $r->user()->step_goal, 'finance' => $finance->summary($u, $today->copy()->startOfMonth()->toDateString(), $today->copy()->endOfMonth()->toDateString()), 'series' => $series, 'notifications' => $r->user()->unreadNotifications()->limit(10)->get(['id', 'data', 'created_at'])]);
+        return Inertia::render('Dashboard', ['today' => $today->toDateString(), 'agenda' => $schedule->events($u, $today->copy()->utc()->toDateTimeString(), $today->copy()->addDay()->utc()->toDateTimeString()), 'units' => $units, 'exams' => $get('examinations')->where('status', '!=', 'completed')->where('starts_at', '>=', now())->orderBy('starts_at')->limit(7)->get(), 'tasks' => $get('tasks')->where('status', 'pending')->orderBy('due_on')->limit(5)->get(), 'codingTasks' => $get('project-tasks')->where('status', 'pending')->limit(4)->get(), 'routines' => $get('routines')->get()->filter(fn ($routine) => str_contains(strtolower($routine->days), strtolower($today->format('D'))))->values(), 'routineCompletions' => $get('routine-completions')->where('date', $today->toDateString())->pluck('routine_id'), 'projects' => $get('projects')->where('status', 'active')->count(), 'steps' => (int) DB::table('daily_steps')->where('user_id', $u)->where('date', $today->toDateString())->value('steps'), 'stepGoal' => $r->user()->step_goal, 'finance' => $finance->summary($u, $today->copy()->startOfMonth()->toDateString(), $today->copy()->endOfMonth()->toDateString()), 'series' => $series, 'notifications' => $r->user()->unreadNotifications()->limit(10)->get(['id', 'data', 'created_at'])]);
     }
 
     public function planner(Request $r, ScheduleService $s)
@@ -44,10 +44,4 @@ class DashboardController extends Controller
         return Inertia::render('Planner', ['events' => $s->events($r->user()->id, $start->utc()->toDateTimeString(), $end->utc()->toDateTimeString()), 'suggestions' => $s->suggestions($r->user()->id), 'week' => $start->toDateString(), 'anchor' => $anchor->toDateString(), 'view' => $view, 'dayCount' => (int) $start->diffInDays($end)]);
     }
 
-    public function fitness(Request $r)
-    {
-        $u = $r->user()->id;
-
-        return Inertia::render('Fitness', ['goal' => $r->user()->step_goal, 'history' => DB::table('activity_records')->where('user_id', $u)->selectRaw('date, MAX(steps) as steps')->groupBy('date')->orderByDesc('date')->limit(90)->get(), 'devices' => DB::table('connected_devices')->where('user_id', $u)->get(['id', 'name', 'last_sync_at', 'revoked_at'])]);
-    }
 }

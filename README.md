@@ -1,5 +1,7 @@
 # LifeOS — Personal Growth & Productivity
 
+Contabo deployment and phone access: see [CONTABO_HOSTING_GUIDE.md](CONTABO_HOSTING_GUIDE.md) for server setup, HTTPS, backups, upgrades and Android companion installation.
+
 Private Laravel 13 + Inertia React/TypeScript workspace for academics, planning, engineering, spiritual growth, wellness, activity and manual KES finances. The interface uses the supplied `public/pallete.webp`: teal #229EBD, navy #023048, yellow #FFB702, sky #8FCAE6 and orange #FB8600.
 
 ## Start on this Windows workspace

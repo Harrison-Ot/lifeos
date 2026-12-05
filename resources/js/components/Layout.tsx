@@ -76,7 +76,7 @@ export default function Layout({
                         L<span>°</span>
                     </span>
                     <span>
-                        LifeOS<small>A LITTLE MORE INTENTIONAL.</small>
+                        LifeOS<small>PERSONAL WORKSPACE</small>
                     </span>
                 </Link>
                 <div className="workspace">
@@ -87,9 +87,9 @@ export default function Layout({
                     </div>
                     <ChevronDown size={14} />
                 </div>
-                <small className="eyebrow nav-caption">YOUR EVERYDAY</small>
+                <small className="eyebrow nav-caption">WORKSPACE</small>
                 <nav>
-                    <Link className="nav-item" href="/reports">
+                    <Link className={url.startsWith("/reports")?"nav-item active":"nav-item"} href="/reports">
                         <ArrowUpRight size={19} />
                         Reports
                     </Link>
@@ -122,19 +122,6 @@ export default function Layout({
                     ))}
                 </nav>
                 <div className="sidebar-bottom">
-                    <div className="intention">
-                        <Leaf size={20} />
-                        <p>
-                            Small steps.
-                            <br />
-                            <strong>Meaningful growth.</strong>
-                        </p>
-                        <span>
-                            Your space to build a life
-                            <br />
-                            that feels like you.
-                        </span>
-                    </div>
                     <Link className="nav-item" href="/settings">
                         <Settings size={18} />
                         Preferences
@@ -148,14 +135,14 @@ export default function Layout({
                     </button>
                     <div className="sidebar-footer">
                         <span>LifeOS</span>
-                        <span>Made for your everyday ?</span>
+                        <span>Private workspace</span>
                     </div>
                 </div>
             </aside>
             <div className="main">
                 <header className="topbar">
                     <span>
-                        My workspace <span className="muted"> / </span>{" "}
+                        LifeOS <span className="muted"> / </span>{" "}
                         <strong>{title}</strong>
                     </span>
                     <div className="top-actions">
@@ -217,7 +204,7 @@ export default function Layout({
                     )}
                     {children}
                     <footer className="page-footer">
-                        <span>Make room for what matters.</span>
+                        <span>LifeOS / Personal workspace</span>
                         <span>
                             LifeOS · Your personal operating system{" "}
                             <ArrowUpRight size={12} />

@@ -37,8 +37,8 @@ type Props = {
 export default function Reports(p: Props) {
     return (
         <Layout
-            title="Notice your progress."
-            subtitle="Separate views of study, building, rest and movement. No single score defines your day."
+            title="Reports"
+            subtitle="Study, development, wellbeing and movement."
             actions={
                 <input
                     type="month"
@@ -50,41 +50,10 @@ export default function Reports(p: Props) {
                 />
             }
         >
-            <div className="two-columns">
-                <section className="card">
-                    <h2>Learning goals</h2>
-                    {p.learning.map((goal) => (
-                        <div className="budget-row" key={goal.id}>
-                            <strong>{goal.title}</strong>
-                            <span>
-                                {goal.completed_topics}/{goal.topics} topics
-                                completed · {goal.weekly_target_minutes} minutes
-                                weekly target
-                            </span>
-                            <div className="progress">
-                                <i
-                                    style={{
-                                        width:
-                                            (goal.topics
-                                                ? (goal.completed_topics /
-                                                      goal.topics) *
-                                                  100
-                                                : 0) + "%",
-                                    }}
-                                />
-                            </div>
-                        </div>
-                    ))}
-                    {!p.learning.length && (
-                        <p className="muted fine">
-                            Add a learning goal and topics to track your
-                            progress here.
-                        </p>
-                    )}
-                </section>
+            <div className="two-columns reports-grid">
                 <section className="card">
                     <h2>Academic revision · minutes</h2>
-                    <ResponsiveContainer width="100%" height={280}>
+                    <ResponsiveContainer width="100%" height={340}>
                         <BarChart
                             data={p.units}
                             layout="vertical"
@@ -149,7 +118,7 @@ export default function Reports(p: Props) {
                         Private wellness trends. Journal contents stay in your
                         journal.
                     </p>
-                    <ResponsiveContainer width="100%" height={260}>
+                    <ResponsiveContainer width="100%" height={320}>
                         <LineChart data={p.wellness}>
                             <CartesianGrid
                                 stroke="var(--border)"
@@ -159,7 +128,7 @@ export default function Reports(p: Props) {
                             <Tooltip />
                             <Line
                                 dataKey="sleep_minutes"
-                                stroke="#229ebd"
+                                stroke="#229ebd" strokeWidth={3}
                                 connectNulls={false}
                             />
                             <Line
@@ -177,7 +146,7 @@ export default function Reports(p: Props) {
                 </section>
                 <section className="card">
                     <h2>Daily walking · steps</h2>
-                    <ResponsiveContainer width="100%" height={260}>
+                    <ResponsiveContainer width="100%" height={320}>
                         <BarChart data={p.activity}>
                             <XAxis dataKey="date" tick={{ fontSize: 9 }} />
                             <Tooltip />
@@ -188,6 +157,37 @@ export default function Reports(p: Props) {
                         <div className="empty compact">
                             No synchronized activity in this month.
                         </div>
+                    )}
+                </section>
+                <section className="card">
+                    <h2>Learning goals</h2>
+                    {p.learning.map((goal) => (
+                        <div className="budget-row" key={goal.id}>
+                            <strong>{goal.title}</strong>
+                            <span>
+                                {goal.completed_topics}/{goal.topics} topics
+                                completed · {goal.weekly_target_minutes} minutes
+                                weekly target
+                            </span>
+                            <div className="progress">
+                                <i
+                                    style={{
+                                        width:
+                                            (goal.topics
+                                                ? (goal.completed_topics /
+                                                      goal.topics) *
+                                                  100
+                                                : 0) + "%",
+                                    }}
+                                />
+                            </div>
+                        </div>
+                    ))}
+                    {!p.learning.length && (
+                        <p className="muted fine">
+                            Add a learning goal and topics to track your
+                            progress here.
+                        </p>
                     )}
                 </section>
             </div>

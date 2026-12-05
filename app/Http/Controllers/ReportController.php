@@ -34,7 +34,7 @@ class ReportController extends Controller
             return $project;
         });
         $wellness = DB::table('wellness_entries')->where('user_id', $u)->whereBetween('date', [$from, $to])->orderBy('date')->get(['date', 'sleep_minutes', 'exercise_minutes', 'mood']);
-        $steps = DB::table('activity_records')->where('user_id', $u)->whereBetween('date', [$from, $to])->selectRaw('date, MAX(steps) as steps')->groupBy('date')->orderBy('date')->get();
+        $steps = DB::table('daily_steps')->where('user_id', $u)->whereBetween('date', [$from, $to])->selectRaw('date, MAX(steps) as steps')->groupBy('date')->orderBy('date')->get();
         $learning = DB::table('learning_goals')->where('user_id', $u)->get()->map(function ($goal) {
             $topics = DB::table('learning_topics')->where('learning_goal_id', $goal->id);
             $goal->topics = $topics->count();

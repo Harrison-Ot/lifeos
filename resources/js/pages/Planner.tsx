@@ -47,8 +47,8 @@ export default function Planner({
     }
     return (
         <Layout
-            title="Make room for your day."
-            subtitle="Your commitments, a little breathing room, and a plan that fits."
+            title="Planner"
+            subtitle="Commitments, routines and revision sessions."
             actions={
                 <Link className="btn primary" href="/manage/calendar-events">
                     <Plus size={16} /> Add a commitment
