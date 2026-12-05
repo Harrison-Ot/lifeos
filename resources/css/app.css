@@ -2430,3 +2430,17 @@ h3 {
         padding: 9px 12px;
     }
 }
+.water-times {
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+    margin: 15px 0;
+}
+.water-times span {
+    font-size: 10px;
+    padding: 7px 10px;
+    background: var(--soft);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    font-variant-numeric: tabular-nums;
+}

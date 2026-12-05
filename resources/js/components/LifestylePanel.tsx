@@ -136,7 +136,25 @@ export default function LifestylePanel({
                     note="Seven days ending on the selected date. Keep aerobic time separate from repetitions."
                 />
             </div>
-            <DayForms key={date} date={date} day={day} today={today} />
+            <DayForms
+                key={date}
+                date={date}
+                day={day}
+                times={
+                    Array.isArray(targets.water_times)
+                        ? targets.water_times
+                        : targets.water_times
+                          ? JSON.parse(targets.water_times)
+                          : [
+                                "08:00",
+                                "10:00",
+                                "12:00",
+                                "14:00",
+                                "16:00",
+                                "18:00",
+                            ]
+                }
+            />
             <section className="card chart-panel">
                 <div className="chart-heading">
                     <div>
@@ -436,12 +454,17 @@ function Gauge({
     unit: string;
     note: string;
 }) {
+    const [width, setWidth] = useState(250);
     const percent = value === null ? 0 : Math.min(100, (value / target) * 100);
     return (
         <section className="card personal-gauge">
             <h3>{title}</h3>
             <div className="gauge-plot">
-                <ResponsiveContainer width="100%" height={150}>
+                <ResponsiveContainer
+                    width="100%"
+                    height={150}
+                    onResize={(w) => setWidth(w)}
+                >
                     <PieChart>
                         <Pie
                             data={[
@@ -452,8 +475,8 @@ function Gauge({
                             startAngle={180}
                             endAngle={0}
                             cy="85%"
-                            innerRadius={70}
-                            outerRadius={86}
+                            innerRadius={Math.min(70, width * 0.32)}
+                            outerRadius={Math.min(86, width * 0.4)}
                             stroke="none"
                         >
                             <Cell fill="#229ebd" />
@@ -495,11 +518,11 @@ function Errors({ errors }: { errors: Record<string, string> }) {
 function DayForms({
     date,
     day,
-    today,
+    times,
 }: {
     date: string;
     day: LifestyleDay | undefined;
-    today: string;
+    times: string[];
 }) {
     const strength = useForm({
         date,
@@ -625,6 +648,14 @@ function DayForms({
                     </p>
                     <Errors errors={water.errors} />
                     <div className="divider-heading">REMINDER TIMES</div>
+                    <div className="water-times">
+                        {times.map((t) => (
+                            <span key={t}>{t}</span>
+                        ))}
+                        {times.length === 0 && (
+                            <small>No times selected.</small>
+                        )}
+                    </div>
                     <p className="chart-caption">
                         Choose times in Personal targets below, then schedule
                         today's remaining breaks. Notifications are in-app and

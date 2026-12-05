@@ -188,3 +188,71 @@ test("watch totals can be entered and corrected without pairing a device", async
     });
     await expect(page.getByText("Connect a device")).toHaveCount(0);
 });
+
+test("strength, hydration, meals and personal targets work together", async ({
+    page,
+}) => {
+    const c = JSON.parse(readFileSync(".local/e2e.json", "utf8"));
+    await page.goto("/login");
+    await page.getByLabel("Email address").fill(c.email);
+    await page.getByLabel("Password", { exact: true }).fill(c.password);
+    await page.getByRole("button", { name: "Sign in to LifeOS" }).click();
+    await expect(
+        page.getByRole("heading", { name: "Overview", exact: true }),
+    ).toBeVisible();
+    await page.goto("/fitness");
+    await page
+        .getByLabel("Total push-ups (all sets)", { exact: true })
+        .fill("80");
+    await page.getByLabel("Best single set", { exact: true }).fill("25");
+    await page.getByLabel("Squats / sit-to-stands", { exact: true }).fill("20");
+    await page
+        .getByLabel("Aerobic movement (minutes)", { exact: true })
+        .fill("30");
+    await page.getByRole("button", { name: "Save strength check-in" }).click();
+    await expect(page.getByRole("status")).toContainText("Check-in saved.");
+    await page.getByLabel("Water so far (ml)", { exact: true }).fill("750");
+    await page.getByRole("button", { name: "Save water total" }).click();
+    await expect(
+        page.getByLabel("Water so far (ml)", { exact: true }),
+    ).toHaveValue("750");
+    await page
+        .getByLabel("Breakfast", { exact: true })
+        .fill("2 eggs, oats and milk");
+    await page
+        .getByLabel("Body weight (kg, optional)", { exact: true })
+        .fill("58");
+    await page.getByRole("button", { name: "Save meals & weight" }).click();
+    await expect(page.getByText("81?116 g/day", { exact: true })).toBeVisible();
+    await page
+        .getByText("Personal targets & water-break times", { exact: true })
+        .click();
+    await page
+        .getByLabel("Starting best set (push-ups)", { exact: true })
+        .fill("25");
+    await page
+        .getByLabel("Personal best-set target", { exact: true })
+        .fill("30");
+    await page.getByRole("button", { name: "Save personal targets" }).click();
+    await expect(page.getByRole("status")).toContainText(
+        "Personal targets saved.",
+    );
+    await page.reload();
+    await expect(
+        page.getByLabel("Total push-ups (all sets)", { exact: true }),
+    ).toHaveValue("80");
+    await expect(
+        page.getByLabel("Best single set", { exact: true }),
+    ).toHaveValue("25");
+    await expect(page.getByLabel("Breakfast", { exact: true })).toHaveValue(
+        "2 eggs, oats and milk",
+    );
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.screenshot({
+        path: ".local/health-desktop.png",
+        fullPage: true,
+    });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.screenshot({ path: ".local/health-mobile.png", fullPage: true });
+});
