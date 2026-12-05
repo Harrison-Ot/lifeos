@@ -1,0 +1,15 @@
+.env*
+.git
+.local
+node_modules
+vendor
+public/build
+public/hot
+storage/logs/*
+storage/framework/sessions/*
+storage/framework/cache/*
+storage/framework/views/*
+database/*.sqlite*
+android
+test-results
+playwright-report
