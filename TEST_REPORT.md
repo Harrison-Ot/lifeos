@@ -2,7 +2,17 @@
 
 Current scope: standard Laravel/Inertia/React/TypeScript web application, manual daily totals from an itel watch, chart-led interface. Native source, activity API/pairing UI, companion auth dependency and container deployment files have been removed at the user's request. Earlier Android/container notes are superseded.
 
-## Executed checks for this revision
+## Design and PWA verification — 8 December 2026
+
+- SQLite backend: 40 passed, 528 assertions (71.166 seconds).
+- TypeScript, both frontend unit tests, PHP Pint and production build passed; Vite transformed 2,469 modules.
+- Chrome Playwright: all 7 workflows passed (3.4 minutes), including installation help/prompt handoff, iPhone instructions, offline navigation and cache privacy, mobile layout/navigation, and the four retained application workflows.
+- Responsive checks covered Overview, Activity, Planner, Finance, Academics and Preferences at 320, 390 and 768 pixels with no page-wide horizontal overflow.
+- Desktop, mobile and dark screenshots reviewed under .local/reference-overview-desktop.png, .local/reference-overview-mobile.png, .local/reference-activity-mobile.png and .local/reference-activity-dark.png.
+- Installation prompt handoff is tested with a controlled browser event; no operating-system app installation was performed. iPhone instructions were checked with an emulated user agent, not a physical iPhone. Hosted HTTPS installation remains a device acceptance check.
+- The offline test loads private pages, verifies the cache contains only the public offline page and icons, disables the network, checks the reconnect screen, restores connectivity and returns to Overview. Private records are never cached by the service worker.
+
+## Earlier health and walking verification — 5 December 2026
 
 - SQLite backend: 40 passed, 528 assertions (15.414 seconds).
 - PostgreSQL backend: 40 passed, 528 assertions (24.669 seconds); includes lifestyle partial updates, encryption, private exports, ownership, account deletion, water reminder timing/idempotence and existing watch coverage.
