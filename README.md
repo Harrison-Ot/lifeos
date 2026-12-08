@@ -41,6 +41,8 @@ The production owner command is php artisan lifeos:owner you@example.com --name=
 
 Access the full system in your phone's browser at your hosted HTTPS domain; add it to the home screen if offered. No APK or companion token is required.
 
+Use **Install app** in the top bar for a browser installation prompt where supported, or installation instructions. On iPhone, open Safari and choose Share → Add to Home Screen. The installed app uses the same account and requires internet for records. Its service worker caches only a public offline page and icons; private pages, exports and form submissions are not cached or queued. Localhost supports development installation; an ordinary HTTP LAN address does not. Test final installation on your hosted HTTPS domain.
+
 ## Checks
 
 ```powershell
