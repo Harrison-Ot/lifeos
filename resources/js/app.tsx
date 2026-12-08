@@ -1,4 +1,5 @@
 import React from "react";
+import "./pwa";
 import { createRoot } from "react-dom/client";
 import { createInertiaApp } from "@inertiajs/react";
 const pages = import.meta.glob("./pages/*.tsx");
