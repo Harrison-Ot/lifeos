@@ -13,6 +13,9 @@ import {
     CartesianGrid,
     Tooltip,
     Legend,
+    PieChart,
+    Pie,
+    Cell,
 } from "recharts";
 import Layout from "../components/Layout";
 import { Shared, Row, money, localDate } from "../types";
@@ -57,7 +60,7 @@ export default function Dashboard(p: Props) {
     return (
         <Layout
             title="Overview"
-            subtitle={`${auth.user.name.split(" ")[0]}'s workspace / ${month} ${p.today.slice(0, 4)}`}
+            subtitle={`Good to see you, ${auth.user.name.split(" ")[0]}. Here's ${month} at a glance.`}
             actions={
                 <Link href="/manage/tasks" className="btn primary">
                     <Plus size={16} />
@@ -65,13 +68,6 @@ export default function Dashboard(p: Props) {
                 </Link>
             }
         >
-            <div className="editorial-heading">
-                <span className="section-index">01 / THE OVERVIEW</span>
-                <h2>
-                    {month}, at a glance<span>.</span>
-                </h2>
-                <p>Study, work, movement and money. Each on its own terms.</p>
-            </div>
             <div className="metric-strip">
                 <Metric
                     label="Study this week"
@@ -94,119 +90,188 @@ export default function Dashboard(p: Props) {
                     detail={`Daily goal ${p.stepGoal.toLocaleString()}`}
                 />
             </div>
-            <section className="card chart-panel focus-chart">
-                <div className="chart-heading">
-                    <div>
-                        <span className="section-index">
-                            TIME / LAST SEVEN DAYS
-                        </span>
-                        <h2>Where the hours went</h2>
+            <div className="dashboard-chart-grid">
+                <section className="card chart-panel focus-chart">
+                    <div className="chart-heading">
+                        <div>
+                            <span className="section-index">
+                                TIME / LAST SEVEN DAYS
+                            </span>
+                            <h2>Where the hours went</h2>
+                        </div>
+                        <div className="segmented">
+                            {(["all", "revision", "coding"] as const).map(
+                                (v) => (
+                                    <button
+                                        key={v}
+                                        aria-pressed={focus === v}
+                                        onClick={() => setFocus(v)}
+                                    >
+                                        {v === "all"
+                                            ? "Together"
+                                            : v === "revision"
+                                              ? "Revision"
+                                              : "Coding"}
+                                    </button>
+                                ),
+                            )}
+                        </div>
                     </div>
-                    <div className="segmented">
-                        {(["all", "revision", "coding"] as const).map((v) => (
-                            <button
-                                key={v}
-                                aria-pressed={focus === v}
-                                onClick={() => setFocus(v)}
-                            >
-                                {v === "all"
-                                    ? "Together"
-                                    : v === "revision"
-                                      ? "Revision"
-                                      : "Coding"}
-                            </button>
-                        ))}
+                    <div className="chart-sum">
+                        <strong>
+                            {((revision + coding) / 60).toFixed(1)}
+                            <small> hrs</small>
+                        </strong>
+                        <span>of recorded focus time</span>
                     </div>
-                </div>
-                <div className="chart-sum">
-                    <strong>
-                        {((revision + coding) / 60).toFixed(1)}
-                        <small> hrs</small>
-                    </strong>
-                    <span>of recorded focus time</span>
-                </div>
-                <ResponsiveContainer width="100%" height={300}>
-                    <ComposedChart
-                        data={p.series}
-                        margin={{ top: 15, right: 15, bottom: 10, left: 0 }}
-                    >
-                        <defs>
-                            <linearGradient
-                                id="revision-fill"
-                                x1="0"
-                                y1="0"
-                                x2="0"
-                                y2="1"
-                            >
-                                <stop
-                                    offset="0%"
-                                    stopColor="#229ebd"
-                                    stopOpacity={0.24}
-                                />
-                                <stop
-                                    offset="100%"
-                                    stopColor="#229ebd"
-                                    stopOpacity={0.01}
-                                />
-                            </linearGradient>
-                        </defs>
-                        <CartesianGrid
-                            vertical={false}
-                            stroke="var(--border)"
-                            strokeDasharray="3 5"
-                        />
-                        <XAxis
-                            dataKey="day"
-                            axisLine={false}
-                            tickLine={false}
-                            tick={{ fill: "var(--muted)", fontSize: 12 }}
-                            dy={10}
-                        />
-                        <YAxis
-                            unit="m"
-                            axisLine={false}
-                            tickLine={false}
-                            tick={{ fill: "var(--muted)", fontSize: 11 }}
-                            width={45}
-                        />
-                        <Tooltip
-                            contentStyle={tooltip}
-                            formatter={(v) => `${v} min`}
-                        />
-                        <Legend
-                            iconType="plainline"
-                            wrapperStyle={{ fontSize: 12, paddingTop: 20 }}
-                        />
-                        {focus !== "coding" && (
-                            <Area
-                                type="monotone"
-                                dataKey="revision"
-                                name="Revision"
-                                stroke="#229ebd"
-                                strokeWidth={3}
-                                fill="url(#revision-fill)"
-                                activeDot={{ r: 6 }}
+                    <ResponsiveContainer width="100%" height={300}>
+                        <ComposedChart
+                            data={p.series}
+                            margin={{ top: 15, right: 15, bottom: 10, left: 0 }}
+                        >
+                            <defs>
+                                <linearGradient
+                                    id="revision-fill"
+                                    x1="0"
+                                    y1="0"
+                                    x2="0"
+                                    y2="1"
+                                >
+                                    <stop
+                                        offset="0%"
+                                        stopColor="#229ebd"
+                                        stopOpacity={0.24}
+                                    />
+                                    <stop
+                                        offset="100%"
+                                        stopColor="#229ebd"
+                                        stopOpacity={0.01}
+                                    />
+                                </linearGradient>
+                            </defs>
+                            <CartesianGrid
+                                vertical={false}
+                                stroke="var(--border)"
+                                strokeDasharray="3 5"
                             />
-                        )}
-                        {focus !== "revision" && (
-                            <Line
-                                type="monotone"
-                                dataKey="coding"
-                                name="Coding"
-                                stroke="#fb8600"
-                                strokeWidth={2.5}
-                                dot={{ r: 3, fill: "#fb8600" }}
+                            <XAxis
+                                dataKey="day"
+                                axisLine={false}
+                                tickLine={false}
+                                tick={{ fill: "var(--muted)", fontSize: 12 }}
+                                dy={10}
                             />
-                        )}
-                    </ComposedChart>
-                </ResponsiveContainer>
-                {revision + coding === 0 && (
+                            <YAxis
+                                unit="m"
+                                axisLine={false}
+                                tickLine={false}
+                                tick={{ fill: "var(--muted)", fontSize: 11 }}
+                                width={45}
+                            />
+                            <Tooltip
+                                contentStyle={tooltip}
+                                formatter={(v) => `${v} min`}
+                            />
+                            <Legend
+                                iconType="plainline"
+                                wrapperStyle={{ fontSize: 12, paddingTop: 20 }}
+                            />
+                            {focus !== "coding" && (
+                                <Area
+                                    type="monotone"
+                                    dataKey="revision"
+                                    name="Revision"
+                                    stroke="#229ebd"
+                                    strokeWidth={3}
+                                    fill="url(#revision-fill)"
+                                    activeDot={{ r: 6 }}
+                                />
+                            )}
+                            {focus !== "revision" && (
+                                <Line
+                                    type="monotone"
+                                    dataKey="coding"
+                                    name="Coding"
+                                    stroke="#fb8600"
+                                    strokeWidth={2.5}
+                                    dot={{ r: 3, fill: "#fb8600" }}
+                                />
+                            )}
+                        </ComposedChart>
+                    </ResponsiveContainer>
+                    {revision + coding === 0 && (
+                        <p className="chart-caption">
+                            No completed sessions this week. Record revision or
+                            coding time to build this chart.
+                        </p>
+                    )}
+                </section>
+                <section className="card daily-ring-card">
+                    <div className="chart-heading">
+                        <div>
+                            <span className="section-index">
+                                A LITTLE EVERY DAY
+                            </span>
+                            <h2>Your daily movement</h2>
+                        </div>
+                        <Link
+                            href="/fitness"
+                            className="icon-btn"
+                            aria-label="Open activity"
+                        >
+                            <ArrowUpRight size={20} />
+                        </Link>
+                    </div>
+                    <div className="daily-ring">
+                        <ResponsiveContainer width="100%" height={240}>
+                            <PieChart>
+                                <Pie
+                                    data={[
+                                        {
+                                            value: Math.min(
+                                                p.steps,
+                                                p.stepGoal,
+                                            ),
+                                        },
+                                        {
+                                            value: Math.max(
+                                                0,
+                                                p.stepGoal - p.steps,
+                                            ),
+                                        },
+                                    ]}
+                                    dataKey="value"
+                                    innerRadius="73%"
+                                    outerRadius="90%"
+                                    startAngle={225}
+                                    endAngle={-45}
+                                    cornerRadius={10}
+                                    paddingAngle={
+                                        p.steps > 0 && p.steps < p.stepGoal
+                                            ? 5
+                                            : 0
+                                    }
+                                    stroke="none"
+                                    isAnimationActive={false}
+                                >
+                                    <Cell fill="#229ebd" />
+                                    <Cell fill="var(--border)" />
+                                </Pie>
+                            </PieChart>
+                        </ResponsiveContainer>
+                        <div>
+                            <strong>{p.steps.toLocaleString()}</strong>
+                            <span>of {p.stepGoal.toLocaleString()} steps</span>
+                        </div>
+                    </div>
                     <p className="chart-caption">
-                        No completed sessions this week. Record revision or
-                        coding time to build this chart.
+                        Your latest total for today, entered from your watch.
                     </p>
-                )}
-            </section>
+                    <Link className="btn" href="/fitness">
+                        Update today's activity <ArrowUpRight size={15} />
+                    </Link>
+                </section>
+            </div>
             <div className="insight-grid">
                 <section className="card chart-panel">
                     <div className="chart-heading">

@@ -1,4 +1,4 @@
-import { useState, useEffect, ReactNode } from "react";
+import { useState, useEffect, useRef, ReactNode } from "react";
 import { Link, usePage, router, Head } from "@inertiajs/react";
 import {
     LayoutDashboard,
@@ -19,6 +19,7 @@ import {
     ChevronDown,
 } from "lucide-react";
 import { Shared, label } from "../types";
+import InstallApp from "./InstallApp";
 const nav = [
     ["Overview", "/", LayoutDashboard],
     ["Academics", "/manage/units", GraduationCap],
@@ -43,6 +44,59 @@ export default function Layout({
     const { auth, modules, flash } = usePage<Shared>().props;
     const { url } = usePage();
     const [open, setOpen] = useState(false);
+    const menuButton = useRef<HTMLButtonElement>(null);
+    const sidebar = useRef<HTMLElement>(null);
+    const [online, setOnline] = useState(navigator.onLine);
+    useEffect(() => {
+        const update = () => setOnline(navigator.onLine);
+        window.addEventListener("online", update);
+        window.addEventListener("offline", update);
+        return () => {
+            window.removeEventListener("online", update);
+            window.removeEventListener("offline", update);
+        };
+    }, []);
+    useEffect(() => {
+        if (!open) return;
+        const previousOverflow = document.body.style.overflow;
+        document.body.style.overflow = "hidden";
+        sidebar.current?.querySelector<HTMLElement>("a")?.focus();
+        const onKeyDown = (event: KeyboardEvent) => {
+            if (event.key === "Escape") setOpen(false);
+            if (event.key === "Tab") {
+                const items = sidebar.current?.querySelectorAll<HTMLElement>(
+                    "a[href], button:not([disabled])",
+                );
+                if (!items?.length) return;
+                const first = items[0];
+                const last = items[items.length - 1];
+                if (event.shiftKey && document.activeElement === first) {
+                    event.preventDefault();
+                    last.focus();
+                } else if (!event.shiftKey && document.activeElement === last) {
+                    event.preventDefault();
+                    first.focus();
+                }
+            }
+        };
+        document.addEventListener("keydown", onKeyDown);
+        return () => {
+            document.body.style.overflow = previousOverflow;
+            document.removeEventListener("keydown", onKeyDown);
+            menuButton.current?.focus();
+        };
+    }, [open]);
+    useEffect(() => {
+        setOpen(false);
+    }, [url]);
+    useEffect(() => {
+        const desktop = window.matchMedia("(min-width: 701px)");
+        const closeOnDesktop = () => {
+            if (desktop.matches) setOpen(false);
+        };
+        desktop.addEventListener("change", closeOnDesktop);
+        return () => desktop.removeEventListener("change", closeOnDesktop);
+    }, []);
     const [dark, setDark] = useState(
         () => localStorage.getItem("theme") === "dark",
     );
@@ -63,14 +117,32 @@ export default function Layout({
     return (
         <div className="app">
             <Head title={title} />
+            <a href="#main-content" className="skip-link">
+                Skip to content
+            </a>
             <button
+                ref={menuButton}
                 className="mobile-menu icon-btn"
                 onClick={() => setOpen(!open)}
                 aria-label="Toggle navigation"
+                aria-expanded={open}
+                aria-controls="workspace-navigation"
             >
                 {open ? <X /> : <Menu />}
             </button>
-            <aside className={open ? "sidebar open" : "sidebar"}>
+            {open && (
+                <button
+                    className="nav-backdrop"
+                    tabIndex={-1}
+                    aria-label="Close navigation"
+                    onClick={() => setOpen(false)}
+                />
+            )}
+            <aside
+                id="workspace-navigation"
+                ref={sidebar}
+                className={open ? "sidebar open" : "sidebar"}
+            >
                 <Link href="/" className="brand">
                     <span className="brand-symbol">
                         L<span>°</span>
@@ -88,7 +160,7 @@ export default function Layout({
                     <ChevronDown size={14} />
                 </div>
                 <small className="eyebrow nav-caption">WORKSPACE</small>
-                <nav>
+                <nav aria-label="Workspace">
                     <Link
                         className={
                             url.startsWith("/reports")
@@ -147,16 +219,33 @@ export default function Layout({
                 </div>
             </aside>
             <div className="main">
-                <header className="topbar">
-                    <span>
+                <header className="topbar" inert={open}>
+                    <span className="breadcrumb">
                         LifeOS <span className="muted"> / </span>{" "}
                         <strong>{title}</strong>
                     </span>
+                    <nav className="quick-nav" aria-label="Quick access">
+                        {[
+                            ["Overview", "/"],
+                            ["Planner", "/planner"],
+                            ["Activity", "/fitness"],
+                            ["Finances", "/finance"],
+                        ].map(([name, href]) => (
+                            <Link
+                                key={href}
+                                href={href}
+                                aria-current={
+                                    url.split("?")[0] === href
+                                        ? "page"
+                                        : undefined
+                                }
+                            >
+                                {name}
+                            </Link>
+                        ))}
+                    </nav>
                     <div className="top-actions">
-                        <span className="timezone">
-                            {auth.user.timezone?.replaceAll("_", " ") ||
-                                "Africa/Nairobi"}
-                        </span>
+                        <InstallApp />
                         <button
                             className="icon-btn"
                             onClick={() => setDark(!dark)}
@@ -164,12 +253,22 @@ export default function Layout({
                         >
                             {dark ? <Sun size={18} /> : <Moon size={18} />}
                         </button>
-                        <Link href="/settings" className="avatar small">
+                        <Link
+                            href="/settings"
+                            className="avatar small"
+                            aria-label="Account preferences"
+                        >
                             {auth.user.name.slice(0, 1)}
                         </Link>
                     </div>
                 </header>
-                <main>
+                <main id="main-content" inert={open}>
+                    {!online && (
+                        <div className="notice offline-notice" role="status">
+                            You're offline. Reconnect before loading or saving
+                            records; unsaved entries are not queued.
+                        </div>
+                    )}
                     <div className="page-heading">
                         <div>
                             <div className="eyebrow">
@@ -219,6 +318,31 @@ export default function Layout({
                     </footer>
                 </main>
             </div>
+            <nav
+                className="mobile-bottom-nav"
+                aria-label="Mobile quick access"
+                inert={open}
+            >
+                {(
+                    [
+                        ["Home", "/", LayoutDashboard],
+                        ["Planner", "/planner", CalendarDays],
+                        ["Activity", "/fitness", Footprints],
+                        ["Money", "/finance", Wallet],
+                    ] as const
+                ).map(([name, href, Icon]) => (
+                    <Link
+                        key={href}
+                        href={href}
+                        aria-current={
+                            url.split("?")[0] === href ? "page" : undefined
+                        }
+                    >
+                        <Icon size={21} />
+                        <span>{name}</span>
+                    </Link>
+                ))}
+            </nav>
         </div>
     );
 }
