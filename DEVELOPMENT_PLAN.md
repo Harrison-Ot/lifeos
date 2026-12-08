@@ -28,6 +28,9 @@ Standard Laravel + Inertia + React + TypeScript web application with PostgreSQL.
 - [x] Add optional water-break scheduling for today's remaining times and cancellation.
 
 ## Operational tasks
+- [x] Apply the new reference image to shared surfaces, navigation, typography and the chart-led overview.
+- [x] Add a PWA manifest, PNG/maskable/Apple icons, install help and a public offline fallback.
+- [x] Improve mobile navigation, safe-area spacing, forms, dialogs and weekly planner layout.
 - [ ] Deploy on the user's actual Contabo host and configure its real domain/TLS.
 - [ ] Verify Supervisor/cron and production backups on that host.
 

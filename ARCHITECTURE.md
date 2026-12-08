@@ -24,6 +24,10 @@ The overview puts a seven-day focus chart before operational lists, with selecta
 
 ## Privacy and deployment
 
+The PWA manifest provides regular and maskable PNG icons, standalone display and planner/activity shortcuts. A production-only service worker registration serves a public reconnect page on failed document navigations. Its explicit cache allowlist contains only that page and app icons: authenticated HTML, Inertia data, exports and mutations remain on the network. No offline record database, mutation queue or background phone alarms are provided. The install UI handles browser prompts, dismissal, installed state and Safari instructions.
+
+Shared layouts use rounded white surfaces on a grey canvas, navy/teal accents and pill navigation inspired by the supplied design reference. Mobile layouts add safe-area padding, bottom navigation, a keyboard-accessible drawer, single-column forms and a vertical weekly planner. Tables and month calendars retain contained scrolling.
+
 Private prose is encrypted at rest and excluded from dashboards and ordinary exports. Inertia history is encrypted and cleared at authentication boundaries. Responses are no-store. Sensitive exports require explicit selection and a password. Account deletion clears owned records, notifications and legacy credentials. Production enforces HTTPS and encrypted/secure sessions. Nginx must serve only public/ and forward TLS state to PHP-FPM.
 
 Keep APP_KEY separate from encrypted backups. Queue work runs under Supervisor; schedule:run is invoked once per minute by cron. No containers or APK distribution are required. Actual server deployment, certificate issuance and a production-data recovery exercise remain operational verification tasks.
