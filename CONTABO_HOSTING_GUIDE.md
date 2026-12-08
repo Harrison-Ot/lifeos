@@ -206,6 +206,12 @@ If a step fails, investigate while maintenance remains enabled; do not blindly c
 
 ## Troubleshooting
 
+### Install LifeOS on a phone or desktop
+
+After HTTPS is working, open your domain and choose **Install app** in LifeOS's top bar. Chrome/Edge may offer a native installation prompt; otherwise use the browser menu's Install app or Add to Home screen option. On iPhone, open Safari → Share → Add to Home Screen, keep Open as Web App enabled if shown, then Add. Use the same sign-in account.
+
+Deploy public/manifest.webmanifest, public/sw.js, public/offline.html and public/icons/ alongside the production build. The provided Nginx example revalidates sw.js instead of keeping it in a long-lived cache. Confirm these files return successfully over HTTPS. Installation support varies by browser; test on the actual phone. The app still needs internet for loading/saving records. Only its public offline page and icons are stored offline. Installing does not enable background phone alarms.
+
 | Symptom | Check |
 |---|---|
 | 502 | PHP-FPM service and the socket in the dedicated Nginx site |
